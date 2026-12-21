@@ -15,7 +15,7 @@ const supabase = supabaseUrl && supabaseAnonKey
 
 function App() {
   const [campus, setCampus] = useState('');
-  const [role, setRole] = useState('');
+  const [role, setRole] = useState(() => window.location.pathname === '/teacher' ? 'teacher' : window.location.pathname === '/student' ? 'student' : '');
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -394,14 +394,14 @@ function App() {
 
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
-    setUser(null); setProfile(null); setRole(''); setCampus(''); setNotice('');
+    setUser(null); setProfile(null); setRole(''); setCampus(''); setNotice(''); window.history.pushState({}, '', '/');
     sessionStorage.removeItem('cardek-campus');
     sessionStorage.removeItem('cardek-role');
   }
 
   function back() {
     setNotice('');
-    if (role) setRole('');
+    if (role) { setRole(''); window.history.pushState({}, '', '/'); sessionStorage.removeItem('cardek-role'); }
     else if (campus) setCampus('');
   }
 
@@ -439,10 +439,10 @@ function App() {
       {!user && !role && <section className="portal-entry-section" aria-label="Choose your college portal">
         <div className="portal-entry-heading"><span className="step-label">CARDEK ONLINE SERVICES</span><h2>Choose your portal</h2><p>Students and teachers have separate workspaces, connected to their campus.</p></div>
         <div className="portal-entry-grid">
-          <button className="portal-entry-card student-entry" onClick={() => { setRole('student'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','student'); sessionStorage.removeItem('cardek-campus'); }}>
+          <button className="portal-entry-card student-entry" onClick={() => { window.history.pushState({}, '', '/student'); setRole('student'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','student'); sessionStorage.removeItem('cardek-campus'); }}>
             <span className="portal-entry-icon"><GraduationCap size={29}/></span><span className="portal-entry-title">Student Portal</span><span className="portal-entry-copy">Register, enrol in courses, access lessons, assignments and learning materials.</span><span className="portal-entry-action">Enter Student Portal <ArrowRight size={17}/></span>
           </button>
-          <button className="portal-entry-card teacher-entry" onClick={() => { setRole('teacher'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','teacher'); sessionStorage.removeItem('cardek-campus'); }}>
+          <button className="portal-entry-card teacher-entry" onClick={() => { window.history.pushState({}, '', '/teacher'); setRole('teacher'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','teacher'); sessionStorage.removeItem('cardek-campus'); }}>
             <span className="portal-entry-icon"><BookMarked size={29}/></span><span className="portal-entry-title">Teacher Portal</span><span className="portal-entry-copy">Register, manage courses, publish lessons and assessments, and view student enrolments.</span><span className="portal-entry-action">Enter Teacher Portal <ArrowRight size={17}/></span>
           </button>
         </div>
