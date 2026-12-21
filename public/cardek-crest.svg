@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" role="img" aria-labelledby="title desc">
+<title id="title">Cardek Training College</title><desc id="desc">Purple and gold college crest with graduation cap, gear, open book, laurel branches and the motto Skills for Life.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a0"/><stop offset=".48" stop-color="#d7a63e"/><stop offset="1" stop-color="#9b6a19"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d3aa5"/><stop offset="1" stop-color="#32105d"/></linearGradient>
+</defs>
+<g fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round">
+ <path d="M126 430C65 351 65 240 126 151M514 430c61-79 61-190 0-279"/>
+ <path d="M105 373l-42-17m48-29-45-25m52-12-38-34m57-5-28-39m399 161 42-17m-48-29 45-25m-52-12 38-34m-57-5 28-39"/>
+</g>
+<path d="M320 48 535 119v184c0 151-89 260-215 329C194 563 105 454 105 303V119Z" fill="url(#purple)" stroke="url(#gold)" stroke-width="18"/>
+<path d="M320 75 510 137v164c0 133-75 229-190 296-115-67-190-163-190-296V137Z" fill="none" stroke="#f4d88c" stroke-width="4"/>
+<g fill="url(#gold)" stroke="#fff0c6" stroke-width="2">
+ <path d="m215 170 105-47 105 47-105 48Z"/>
+ <path d="M260 192v23c33 24 87 24 120 0v-23l-60 27Z"/>
+ <path d="M416 170v48h-12v-53Z"/>
+</g>
+<g transform="translate(320 322)">
+ <path d="M-80-46h160v112H-80Z" fill="#fff" opacity=".08" stroke="url(#gold)" stroke-width="8"/>
+ <g fill="none" stroke="url(#gold)" stroke-width="15" stroke-linejoin="round">
+  <path d="M-75 13c-35-42-50 2-21 29l39 37c13 12 29 10 40-2l17-18"/>
+  <path d="M75 13c35-42 50 2 21 29L57 79c-13 12-29 10-40-2L0 59"/>
+  <path d="M-35 39 0 67l35-28"/>
+ </g>
+ <g fill="none" stroke="#f7dfa0" stroke-width="7">
+  <path d="M-62-20v-15h124v15"/>
+  <path d="M-38-45v-12h76v12"/>
+ </g>
+</g>
+<g transform="translate(320 445)" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round">
+ <path d="M-112-20Q-56-45 0-8Q56-45 112-20V75Q55 50 0 86Q-55 50-112 75Z"/>
+ <path d="M0-8v94"/>
+ <path d="M-88 5q38-10 67 5m109-5q-38-10-67 5"/>
+</g>
+<g fill="url(#gold)">
+ <text x="320" y="580" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="bold" letter-spacing="2">CARDEK</text>
+ <text x="320" y="622" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="bold" letter-spacing="3">TRAINING COLLEGE</text>
+</g>
+<path d="M178 646h284" stroke="url(#gold)" stroke-width="4"/>
+<text x="320" y="684" text-anchor="middle" fill="#fff2c9" font-family="Georgia,serif" font-style="italic" font-size="27">Skills for Life</text>
+</svg>
