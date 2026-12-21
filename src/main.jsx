@@ -45,6 +45,9 @@ function App() {
   const [selectedMaterialFile, setSelectedMaterialFile] = useState(null);
   const [studentCourses, setStudentCourses] = useState([]);
   const [studentLearning, setStudentLearning] = useState([]);
+  const [availableCourses, setAvailableCourses] = useState([]);
+  const [enrolmentBusy, setEnrolmentBusy] = useState('');
+  const [enrolmentNotice, setEnrolmentNotice] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
 
 
@@ -84,8 +87,11 @@ function App() {
   }, [curriculumCourseId, profile?.id, profile?.account_status]);
 
   useEffect(() => {
-    if (profile?.role === 'student' && profile?.account_status === 'active' && user?.id) loadStudentLearning();
-  }, [profile?.id, profile?.role, profile?.account_status, user?.id]);
+    if (profile?.role === 'student' && profile?.branch_id && user?.id) {
+      loadAvailableCourses();
+      loadStudentLearning();
+    }
+  }, [profile?.id, profile?.role, profile?.branch_id, user?.id]);
 
   async function loadCurriculum() {
     if (!supabase || !curriculumCourseId || !profile?.branch_id) return;
@@ -150,24 +156,83 @@ function App() {
     setCurriculumBusy(false);
   }
 
+  async function loadAvailableCourses() {
+    if (!supabase || !profile?.branch_id) return;
+    const { data, error } = await supabase
+      .from('teacher_course_assignments')
+      .select('id,course_id,branch_id,courses(id,course_code,name,description,duration,fee_kes)')
+      .eq('branch_id', profile.branch_id)
+      .order('created_at', { ascending: false });
+    if (error) { setEnrolmentNotice(error.message); return; }
+    setAvailableCourses((data || []).filter(item => item.courses));
+  }
+
   async function loadStudentLearning() {
-    if(!supabase || !user?.id || !profile?.branch_id) return;
-    const {data,error}=await supabase.from('enrolments').select('course_id,courses(id,course_code,name,description)').eq('student_id',user.id).eq('branch_id',profile.branch_id).eq('status','active');
-    if(error) {setNotice(error.message);return;}
-    const rows=data||[];setStudentCourses(rows);
-    const content=await Promise.all(rows.map(async row=>{
-      const courseId=row.course_id;
-      const [m,a,r]=await Promise.all([
-        supabase.from('course_modules').select('id,title,description,sort_order').eq('course_id',courseId).eq('branch_id',profile.branch_id).order('sort_order'),
-        supabase.from('course_assessments').select('id,title,assessment_type,instructions,due_at,total_marks').eq('course_id',courseId).eq('branch_id',profile.branch_id).order('created_at',{ascending:false}),
-        supabase.from('course_resources').select('id,title,resource_type,resource_url').eq('course_id',courseId).eq('branch_id',profile.branch_id).order('created_at',{ascending:false})
+    if (!supabase || !user?.id || !profile?.branch_id) return;
+    const { data, error } = await supabase
+      .from('enrolments')
+      .select('id,course_id,status,courses(id,course_code,name,description,duration,fee_kes)')
+      .eq('student_id', user.id)
+      .eq('branch_id', profile.branch_id)
+      .in('status', ['active', 'pending_payment']);
+    if (error) { setEnrolmentNotice(error.message); return; }
+    const rows = data || [];
+    setStudentCourses(rows);
+    const activeRows = rows.filter(row => row.status === 'active');
+    const content = await Promise.all(activeRows.map(async row => {
+      const courseId = row.course_id;
+      const [m, a, r] = await Promise.all([
+        supabase.from('course_modules').select('id,title,description,sort_order').eq('course_id', courseId).eq('branch_id', profile.branch_id).order('sort_order'),
+        supabase.from('course_assessments').select('id,title,assessment_type,instructions,due_at,total_marks').eq('course_id', courseId).eq('branch_id', profile.branch_id).order('created_at', { ascending: false }),
+        supabase.from('course_resources').select('id,title,resource_type,resource_url').eq('course_id', courseId).eq('branch_id', profile.branch_id).order('created_at', { ascending: false })
       ]);
-      const modules= m.data||[];
-      const lessons=await supabase.from('course_lessons').select('id,module_id,title,content,video_url,resource_url').in('module_id',modules.map(x=>x.id).length?modules.map(x=>x.id):['00000000-0000-0000-0000-000000000000']);
-      const resources=await Promise.all((r.data||[]).map(async item=>({...item,resource_url:item.resource_url.startsWith('storage://')?(await supabase.storage.from('course-materials').createSignedUrl(item.resource_url.slice(10),3600)).data?.signedUrl||'':item.resource_url})));
-      return {course:row.courses,modules:modules.map(x=>({...x,lessons:(lessons.data||[]).filter(y=>y.module_id===x.id)})),assessments:a.data||[],resources};
+      const modules = m.data || [];
+      const moduleIds = modules.map(item => item.id);
+      const lessons = moduleIds.length
+        ? await supabase.from('course_lessons').select('id,module_id,title,content,video_url,resource_url').in('module_id', moduleIds)
+        : { data: [] };
+      const resources = await Promise.all((r.data || []).map(async item => ({
+        ...item,
+        resource_url: item.resource_url.startsWith('storage://')
+          ? (await supabase.storage.from('course-materials').createSignedUrl(item.resource_url.slice(10), 3600)).data?.signedUrl || ''
+          : item.resource_url
+      })));
+      return {
+        course: row.courses,
+        modules: modules.map(item => ({ ...item, lessons: (lessons.data || []).filter(lesson => lesson.module_id === item.id) })),
+        assessments: a.data || [],
+        resources
+      };
     }));
     setStudentLearning(content);
+  }
+
+  async function enrolInCourse(course) {
+    if (!course?.id || !user?.id || !profile?.branch_id) return;
+    const existing = studentCourses.find(item => item.course_id === course.id);
+    if (existing) {
+      setEnrolmentNotice(existing.status === 'active' ? 'You are already enrolled in this course.' : 'Your enrolment request is awaiting payment confirmation.');
+      return;
+    }
+    setEnrolmentBusy(course.id);
+    setEnrolmentNotice('');
+    const status = Number(course.fee_kes || 0) > 0 ? 'pending_payment' : 'active';
+    const { error } = await supabase.from('enrolments').insert({
+      student_id: user.id,
+      course_id: course.id,
+      branch_id: profile.branch_id,
+      status,
+      enrolled_at: status === 'active' ? new Date().toISOString() : null
+    });
+    if (error) {
+      setEnrolmentNotice(error.code === '23505' ? 'You already have an enrolment record for this course. Refresh your portal.' : error.message);
+    } else {
+      setEnrolmentNotice(status === 'active'
+        ? 'You are enrolled! This course and its teacher-published learning content are now in My Learning.'
+        : 'Your course request is recorded. Payment confirmation is required before learning materials are unlocked.');
+      await Promise.all([loadAvailableCourses(), loadStudentLearning()]);
+    }
+    setEnrolmentBusy('');
   }
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -456,8 +521,27 @@ function App() {
               <button className="refresh-courses" onClick={loadTeacherDashboard} disabled={courseBusy}>↻ Refresh course and enrolment figures</button>
             </section> :
             <div className="student-learning">
-              {studentLearning.length===0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No active course enrolments found</strong><p>Your enrolled courses and their learning materials will appear here once the college records your enrolment.</p></div> : studentLearning.map(item=><article className="student-course-card" key={item.course?.id}><h3>{item.course?.name}</h3><p>{item.course?.description}</p><div className="student-content-grid"><section><h4>Modules & lessons</h4>{item.modules.map(mod=><div className="student-module" key={mod.id}><strong>{mod.title}</strong>{mod.description&&<p>{mod.description}</p>}{mod.lessons.map(lesson=><div className="student-lesson" key={lesson.id}><b>{lesson.title}</b>{lesson.content&&<p>{lesson.content}</p>}{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Open lesson notes ↗</a>}</div>)}</div>)}</section><section><h4>Assignments, CATs & exams</h4>{item.assessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks {a.due_at?'· Due '+new Date(a.due_at).toLocaleString():''}</small><p>{a.instructions}</p></div>)}<h4>Learning materials</h4>{item.resources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</section></div></article>)}
-              <button className="refresh-courses" onClick={loadStudentLearning}>↻ Refresh my learning</button>
+              <section className="student-catalogue">
+                <div className="course-manager-heading"><div><h3>Courses offered at {profile.branches?.name || campus + ' Campus'}</h3><p>These are courses your campus teachers have added. Choose a course to enrol.</p></div><button className="outline-button" onClick={() => { loadAvailableCourses(); loadStudentLearning(); }}>↻ Refresh</button></div>
+                {enrolmentNotice && <div className="course-notice">{enrolmentNotice}</div>}
+                {availableCourses.length === 0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No teacher-published courses yet</strong><p>Courses will appear here as soon as a teacher at your campus adds them to their teaching list.</p></div> :
+                  <div className="student-catalogue-grid">{availableCourses.map(assignment => {
+                    const course = assignment.courses;
+                    const enrolled = studentCourses.find(item => item.course_id === course.id);
+                    return <article className="student-catalogue-card" key={assignment.id}>
+                      <span className="course-code">{course.course_code}</span><h4>{course.name}</h4>
+                      <p>{course.description || 'Course details will be provided by your teacher.'}</p>
+                      <div className="student-course-meta"><span>{course.duration || 'Duration to be confirmed'}</span><strong>{Number(course.fee_kes) > 0 ? 'KSh ' + Number(course.fee_kes).toLocaleString() : 'Free'}</strong></div>
+                      {enrolled ? <span className={enrolled.status === 'active' ? 'enrolment-status active' : 'enrolment-status pending'}>{enrolled.status === 'active' ? 'Enrolled · Open in My Learning' : 'Enrolment pending payment'}</span> :
+                        <button className="primary-button compact" disabled={enrolmentBusy === course.id} onClick={() => enrolInCourse(course)}>{enrolmentBusy === course.id ? 'Submitting…' : 'Enrol in this course'}</button>}
+                    </article>;
+                  })}</div>}
+              </section>
+              {studentCourses.some(item => item.status === 'pending_payment') && <section className="pending-enrolments"><h3>Enrolment requests awaiting payment</h3>{studentCourses.filter(item => item.status === 'pending_payment').map(item=><p key={item.id}>{item.courses?.name} — payment confirmation is needed before course materials unlock.</p>)}</section>}
+              <section className="student-my-learning"><h3>My Learning</h3>
+                {studentLearning.length===0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No active courses yet</strong><p>Once you enrol in a free course, or your payment is confirmed for a paid course, its teacher-published modules, lessons, assignments and materials will appear here.</p></div> : studentLearning.map(item=><article className="student-course-card" key={item.course?.id}><h3>{item.course?.name}</h3><p>{item.course?.description}</p><div className="student-content-grid"><section><h4>Modules & lessons</h4>{item.modules.map(mod=><div className="student-module" key={mod.id}><strong>{mod.title}</strong>{mod.description&&<p>{mod.description}</p>}{mod.lessons.map(lesson=><div className="student-lesson" key={lesson.id}><b>{lesson.title}</b>{lesson.content&&<p>{lesson.content}</p>}{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Open lesson notes ↗</a>}</div>)}</div>)}</section><section><h4>Assignments, CATs & exams</h4>{item.assessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks {a.due_at?'· Due '+new Date(a.due_at).toLocaleString():''}</small><p>{a.instructions}</p></div>)}<h4>Learning materials</h4>{item.resources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</section></div></article>)}
+              </section>
+              <button className="refresh-courses" onClick={() => { loadAvailableCourses(); loadStudentLearning(); }}>↻ Refresh my learning</button>
             </div>}
             {profile.role !== 'teacher' && <p className="portal-hint">Your student learning space is connected to your campus.</p>}
           </div>}
