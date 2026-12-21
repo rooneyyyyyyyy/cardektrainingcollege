@@ -118,7 +118,7 @@ function App() {
     if (!title) { setCourseNotice('Enter the course name first.'); return; }
     setCourseBusy(true);
     setCourseNotice('');
-    const generatedCode = newCourse.course_code.trim().toUpperCase() || ('CAR-' + title.replace(/[^A-Za-z0-9 ]/g, '').split(/\\s+/).map(word => word[0]).join('').slice(0, 8).toUpperCase());
+    const generatedCode = newCourse.course_code.trim().toUpperCase() || ('CAR-' + title.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map(word => word[0]).join('').slice(0, 8).toUpperCase());
     const { data, error } = await supabase.from('courses').insert({
       course_code: generatedCode,
       name: title,
