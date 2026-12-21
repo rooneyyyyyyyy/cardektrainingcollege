@@ -20,6 +20,8 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [staffNumber, setStaffNumber] = useState('');
+  const [phone, setPhone] = useState('');
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const step = user ? 'portal' : role ? 'signin' : campus ? 'role' : 'campus';
@@ -38,9 +40,9 @@ function App() {
 
   async function loadProfile(authUser) {
     setUser(authUser);
-    const { data } = await supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+    const { data } = await supabase.from('profiles').select('*, branches(name)').eq('id', authUser.id).maybeSingle();
     setProfile(data || null);
-    if (data?.campus) setCampus(data.campus);
+    if (data?.branches?.name) setCampus(data.branches.name.replace(/ Branch$/i, ''));
     if (data?.role) setRole(data.role);
   }
 
@@ -75,17 +77,24 @@ function App() {
   async function saveSelectedProfile() {
     if (!supabase || !user) return;
     setBusy(true);
+    const selectedCampus = campus || sessionStorage.getItem('cardek-campus');
+    const selectedRole = role || sessionStorage.getItem('cardek-role');
+    const { data: branch, error: branchError } = await supabase.from('branches').select('id,name').eq('code', String(selectedCampus).toUpperCase()).single();
+    if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamangu or Rongai.'); setBusy(false); return; }
     const payload = {
-      id: user.id,
-      full_name: user.user_metadata?.full_name || user.user_metadata?.name || '',
-      email: user.email || '',
-      role: role || sessionStorage.getItem('cardek-role'),
-      campus: campus || sessionStorage.getItem('cardek-campus'),
+      full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || '',
+      school_email: (user.email || '').toLowerCase(),
+      contact_email: (user.email || '').toLowerCase(),
+      phone: phone.trim() || null,
+      staff_number: selectedRole === 'teacher' ? (staffNumber.trim() || null) : null,
+      role: selectedRole,
+      branch_id: branch.id,
+      account_status: 'pending',
       updated_at: new Date().toISOString()
     };
-    const { data, error } = await supabase.from('profiles').upsert(payload).select().single();
+    const { data, error } = await supabase.from('profiles').update(payload).eq('id', user.id).select('*, branches(name)').single();
     if (error) setNotice(error.message);
-    else { setProfile(data); setNotice('Your portal profile is ready.'); }
+    else { setProfile(data); setCampus(selectedCampus); setRole(selectedRole); setNotice(selectedRole === 'teacher' ? 'Teacher registration submitted. Your account is awaiting college approval.' : 'Your student profile is ready.'); }
     setBusy(false);
   }
 
@@ -185,17 +194,19 @@ function App() {
           </div>
           {!profile ? <div className="profile-confirm">
             <p>Confirm your portal details to finish setting up your account.</p>
+            {role === 'teacher' && <div className="registration-fields"><label>Staff number <span>(if already assigned)</span><input value={staffNumber} onChange={e => setStaffNumber(e.target.value)} placeholder="Enter your staff number" /></label><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
+            {role === 'student' && <div className="registration-fields"><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
             <div className="selection-summary"><span><MapPin size={15}/>{campus || 'Campus selected'}</span><span><GraduationCap size={15}/>{role || 'Role selected'}</span></div>
             <button className="primary-button" onClick={saveSelectedProfile} disabled={busy}>{busy ? 'Saving…' : 'Enter my portal'}<ArrowRight size={17}/></button>
           </div> : <div className="portal-welcome">
-            <div className="portal-banner"><span className="portal-icon">{role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{profile.campus} CAMPUS</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
+            <div className="portal-banner"><span className="portal-icon">{role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{{profile.branches?.name || campus + ' Campus'}</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
             <div className="portal-features">
               {(profile.role === 'teacher'
                 ? [['My subjects','Curriculum and subject allocation'],['Learning materials','Prepare and share class resources'],['My classes','Your assigned classes and learners']]
                 : [['My learning','Your subjects and learning materials'],['Assignments','Tasks and class activities'],['College updates','Important notices and announcements']]
               ).map(([title, desc]) => <div className="feature-row" key={title}><span><BookOpen size={18}/></span><div><strong>{title}</strong><small>{desc}</small></div><span className="coming-soon">Coming next</span></div>)}
             </div>
-            <p className="portal-hint">Your account is connected. College-specific classes, subjects and curriculum will appear here once the academic structure is configured.</p>
+            <p className="portal-hint">{profile.account_status === 'pending' ? 'Your registration has been received and is awaiting approval by the college administration.' : 'Your account is active. Assigned classes, subjects and curriculum will appear here.'}</p>
           </div>}
           <button className="signout-button" onClick={signOut}><LogOut size={15}/> Sign out</button>
         </div>}
