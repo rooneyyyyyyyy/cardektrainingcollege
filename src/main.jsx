@@ -41,9 +41,14 @@ function App() {
   async function loadProfile(authUser) {
     setUser(authUser);
     const { data } = await supabase.from('profiles').select('*, branches(name)').eq('id', authUser.id).maybeSingle();
-    setProfile(data || null);
-    if (data?.branches?.name) setCampus(data.branches.name.replace(/ Branch$/i, ''));
-    if (data?.role) setRole(data.role);
+    const pendingSetup = !data?.branch_id;
+    setProfile(pendingSetup ? null : data);
+    const savedCampus = sessionStorage.getItem('cardek-campus');
+    const savedRole = sessionStorage.getItem('cardek-role');
+    if (pendingSetup && savedCampus) setCampus(savedCampus);
+    else if (data?.branches?.name) setCampus(data.branches.name.replace(/ Branch$/i, ''));
+    if (pendingSetup && savedRole) setRole(savedRole);
+    else if (data?.role) setRole(data.role);
   }
 
   async function signInWithGoogle() {
@@ -199,7 +204,7 @@ function App() {
             <div className="selection-summary"><span><MapPin size={15}/>{campus || 'Campus selected'}</span><span><GraduationCap size={15}/>{role || 'Role selected'}</span></div>
             <button className="primary-button" onClick={saveSelectedProfile} disabled={busy}>{busy ? 'Saving…' : 'Enter my portal'}<ArrowRight size={17}/></button>
           </div> : <div className="portal-welcome">
-            <div className="portal-banner"><span className="portal-icon">{role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{{profile.branches?.name || campus + ' Campus'}</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
+            <div className="portal-banner"><span className="portal-icon">{role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{profile.branches?.name || campus + ' Campus'}</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
             <div className="portal-features">
               {(profile.role === 'teacher'
                 ? [['My subjects','Curriculum and subject allocation'],['Learning materials','Prepare and share class resources'],['My classes','Your assigned classes and learners']]
