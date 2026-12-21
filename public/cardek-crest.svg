@@ -1,41 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" role="img" aria-labelledby="title desc">
-<title id="title">Cardek Training College</title><desc id="desc">Purple and gold college crest with graduation cap, gear, open book, laurel branches and the motto Skills for Life.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="t d">
+<title id="t">Cardek Training College</title><desc id="d">Cardek's purple and gold crest featuring a graduation cap, central gear, open book, laurel branches and Skills for Life motto.</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7a0"/><stop offset=".48" stop-color="#d7a63e"/><stop offset="1" stop-color="#9b6a19"/></linearGradient>
- <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d3aa5"/><stop offset="1" stop-color="#32105d"/></linearGradient>
+ <linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#762db4"/><stop offset=".48" stop-color="#481477"/><stop offset="1" stop-color="#260747"/></linearGradient>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ae"/><stop offset=".45" stop-color="#e5b84e"/><stop offset="1" stop-color="#a96e16"/></linearGradient>
+ <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ddd9e8"/></linearGradient>
+ <filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#1b0731" flood-opacity=".3"/></filter>
 </defs>
-<g fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round">
- <path d="M126 430C65 351 65 240 126 151M514 430c61-79 61-190 0-279"/>
- <path d="M105 373l-42-17m48-29-45-25m52-12-38-34m57-5-28-39m399 161 42-17m-48-29 45-25m-52-12 38-34m-57-5 28-39"/>
+<!-- shield -->
+<path d="M400 38 690 150 680 475Q661 700 400 850 139 700 120 475L110 150Z" fill="url(#p)" stroke="url(#g)" stroke-width="19"/>
+<path d="M400 62 665 166 655 472Q638 678 400 815 162 678 145 472L135 166Z" fill="none" stroke="#f9df91" stroke-width="5"/>
+<path d="M170 210Q400 80 630 210" fill="none" stroke="#a45bd5" stroke-width="13" opacity=".8"/>
+<!-- gear teeth -->
+<g transform="translate(400 420)" filter="url(#s)">
+ <path d="M-45-160h90l17 36 38-7 32 32-7 38 36 17v90l-36 17 7 38-32 32-38-7-17 36h-90l-17-36-38 7-32-32 7-38-36-17v-90l36-17-7-38 32-32 38 7Z" fill="url(#g)" stroke="#fff0bf" stroke-width="5"/>
+ <circle r="108" fill="#40106b" stroke="#f4d37c" stroke-width="15"/>
+ <circle r="79" fill="#5a2187" stroke="#d99f37" stroke-width="6"/>
 </g>
-<path d="M320 48 535 119v184c0 151-89 260-215 329C194 563 105 454 105 303V119Z" fill="url(#purple)" stroke="url(#gold)" stroke-width="18"/>
-<path d="M320 75 510 137v164c0 133-75 229-190 296-115-67-190-163-190-296V137Z" fill="none" stroke="#f4d88c" stroke-width="4"/>
-<g fill="url(#gold)" stroke="#fff0c6" stroke-width="2">
- <path d="m215 170 105-47 105 47-105 48Z"/>
- <path d="M260 192v23c33 24 87 24 120 0v-23l-60 27Z"/>
- <path d="M416 170v48h-12v-53Z"/>
-</g>
-<g transform="translate(320 322)">
- <path d="M-80-46h160v112H-80Z" fill="#fff" opacity=".08" stroke="url(#gold)" stroke-width="8"/>
- <g fill="none" stroke="url(#gold)" stroke-width="15" stroke-linejoin="round">
-  <path d="M-75 13c-35-42-50 2-21 29l39 37c13 12 29 10 40-2l17-18"/>
-  <path d="M75 13c35-42 50 2 21 29L57 79c-13 12-29 10-40-2L0 59"/>
-  <path d="M-35 39 0 67l35-28"/>
+<!-- graduation cap -->
+<path d="M205 205 400 120 595 205 400 290Z" fill="#37105e" stroke="url(#g)" stroke-width="10"/>
+<path d="M290 248v54q110 70 220 0v-54l-110 48Z" fill="url(#p)" stroke="url(#g)" stroke-width="7"/>
+<path d="M594 206v95" stroke="url(#g)" stroke-width="8"/><circle cx="594" cy="305" r="10" fill="url(#g)"/><path d="M594 315q-28 45 0 73 28-28 0-73" fill="url(#g)"/>
+<!-- open book -->
+<g filter="url(#s)">
+ <path d="M115 510Q260 455 400 545Q540 455 685 510L650 700Q520 655 400 755 280 655 150 700Z" fill="url(#w)" stroke="#fff" stroke-width="13"/>
+ <path d="M400 545v210" stroke="#c5b9d0" stroke-width="8"/>
+ <g fill="none" stroke="#c5b9d0" stroke-width="7" stroke-linecap="round">
+ <path d="M175 550q105-37 190 16M166 585q110-35 199 17M158 620q115-31 207 17M625 550q-105-37-190 16M634 585q-110-35-199 17M642 620q-115-31-207 17"/>
  </g>
- <g fill="none" stroke="#f7dfa0" stroke-width="7">
-  <path d="M-62-20v-15h124v15"/>
-  <path d="M-38-45v-12h76v12"/>
- </g>
+ <path d="M125 690Q265 648 400 755 535 648 675 690l-15 35Q520 700 400 790 280 700 140 725Z" fill="#4b1876" stroke="url(#g)" stroke-width="8"/>
 </g>
-<g transform="translate(320 445)" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round">
- <path d="M-112-20Q-56-45 0-8Q56-45 112-20V75Q55 50 0 86Q-55 50-112 75Z"/>
- <path d="M0-8v94"/>
- <path d="M-88 5q38-10 67 5m109-5q-38-10-67 5"/>
+<!-- laurel -->
+<g fill="url(#g)" stroke="#a66d18" stroke-width="2">
+ <path d="M112 720Q38 620 82 465Q91 565 145 625Q125 660 112 720Z"/>
+ <path d="M135 655Q65 626 51 560q55 17 84 95M119 590Q50 545 62 485q52 35 57 105M104 530Q47 470 86 420q40 48 18 110M145 700Q92 692 72 650q49 4 73 50"/>
+ <path d="M688 720Q762 620 718 465Q709 565 655 625Q675 660 688 720Z"/>
+ <path d="M665 655Q735 626 749 560q-55 17-84 95M681 590Q750 545 738 485q-52 35-57 105M696 530Q753 470 714 420q-40 48-18 110M655 700Q708 692 728 650q-49 4-73 50"/>
 </g>
-<g fill="url(#gold)">
- <text x="320" y="580" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="bold" letter-spacing="2">CARDEK</text>
- <text x="320" y="622" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="bold" letter-spacing="3">TRAINING COLLEGE</text>
-</g>
-<path d="M178 646h284" stroke="url(#gold)" stroke-width="4"/>
-<text x="320" y="684" text-anchor="middle" fill="#fff2c9" font-family="Georgia,serif" font-style="italic" font-size="27">Skills for Life</text>
+<!-- wordmark -->
+<text x="400" y="900" text-anchor="middle" font-family="Arial,sans-serif" font-size="92" font-weight="800" letter-spacing="3" fill="#51217d">CARDEK</text>
+<text x="400" y="951" text-anchor="middle" font-family="Arial,sans-serif" font-size="37" font-weight="700" letter-spacing="9" fill="#51217d">TRAINING COLLEGE</text>
+<path d="M170 970h460" stroke="url(#g)" stroke-width="4"/>
 </svg>
