@@ -236,7 +236,7 @@ function App() {
   }
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const step = user ? 'portal' : role ? 'signin' : campus ? 'role' : 'campus';
+  const step = user ? 'portal' : !campus ? 'campus' : !role ? 'role' : 'signin';
 
   useEffect(() => {
     if (!supabase) return;
@@ -367,9 +367,7 @@ function App() {
 
   useEffect(() => {
     const savedCampus = sessionStorage.getItem('cardek-campus');
-    const savedRole = sessionStorage.getItem('cardek-role');
     if (savedCampus) setCampus(savedCampus);
-    if (savedRole) setRole(savedRole);
   }, []);
 
   async function saveSelectedProfile() {
@@ -439,6 +437,18 @@ function App() {
         </div>
       </section>
 
+
+      {!user && !role && <section className="portal-entry-section" aria-label="Choose your college portal">
+        <div className="portal-entry-heading"><span className="step-label">CARDEK ONLINE SERVICES</span><h2>Choose your portal</h2><p>Students and teachers have separate workspaces, connected to their campus.</p></div>
+        <div className="portal-entry-grid">
+          <button className="portal-entry-card student-entry" onClick={() => { setRole('student'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','student'); sessionStorage.removeItem('cardek-campus'); }}>
+            <span className="portal-entry-icon"><GraduationCap size={29}/></span><span className="portal-entry-title">Student Portal</span><span className="portal-entry-copy">Register, enrol in courses, access lessons, assignments and learning materials.</span><span className="portal-entry-action">Enter Student Portal <ArrowRight size={17}/></span>
+          </button>
+          <button className="portal-entry-card teacher-entry" onClick={() => { setRole('teacher'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','teacher'); sessionStorage.removeItem('cardek-campus'); }}>
+            <span className="portal-entry-icon"><BookMarked size={29}/></span><span className="portal-entry-title">Teacher Portal</span><span className="portal-entry-copy">Register, manage courses, publish lessons and assessments, and view student enrolments.</span><span className="portal-entry-action">Enter Teacher Portal <ArrowRight size={17}/></span>
+          </button>
+        </div>
+      </section>}
       <section className="access-card">
         <div className="card-heading">
           <div>
@@ -452,7 +462,7 @@ function App() {
         {!user && step !== 'campus' && <button className="back-button" onClick={back}><ArrowLeft size={15}/> Back</button>}
 
         {!user && step === 'campus' && <div className="choice-grid">
-          {['Kamangu', 'Kabati', 'Rongai'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
+          {['Kamangu', 'Rongai'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
             <span className="choice-icon"><Building2 size={25}/></span>
             <span className="choice-title">{name} Campus</span>
             <span className="choice-sub">{name + ' Branch'}</span>
