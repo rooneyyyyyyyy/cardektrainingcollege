@@ -123,3 +123,16 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
  .hero-photo{padding:5px}
 }
 @media(max-width:390px){.brand-crest{width:45px;height:54px}.brand strong{font-size:14px}.brand small{font-size:8px}}
+
+
+/* Public course information for visitors and search engines */
+.public-programmes{width:min(1120px,calc(100% - 40px));margin:48px auto 64px;padding:clamp(24px,4vw,44px);border:1px solid rgba(81,33,125,.12);border-radius:26px;background:linear-gradient(145deg,#fff,#f8f4fc);box-shadow:0 18px 50px rgba(37,17,57,.07)}
+.public-programmes-heading{max-width:760px;margin:0 auto 28px;text-align:center}
+.public-programmes-heading h2{margin:10px 0 12px;color:#321052;font-size:clamp(1.6rem,3vw,2.35rem);line-height:1.15}
+.public-programmes-heading>p{margin:0;color:#5e5368;line-height:1.75}
+.public-programme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.public-programme-card{min-height:120px;padding:20px;border:1px solid #e9dff1;border-radius:17px;background:#fff;color:#51217d}
+.public-programme-card h3{margin:12px 0 0;color:#321052;font-size:1.02rem}
+.public-programme-card p{margin:8px 0 0;color:#65596d;font-size:.9rem;line-height:1.55}
+.public-programmes-note{margin:24px 0 0;padding:14px 17px;border-left:3px solid #d6a642;border-radius:8px;background:#fff9eb;color:#5e5368;font-size:.9rem;line-height:1.65}
+@media(max-width:600px){.public-programmes{width:calc(100% - 24px);margin:28px auto 40px;padding:22px 16px;border-radius:20px}.public-programme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.public-programme-card{min-height:106px;padding:14px}.public-programme-card h3{font-size:.92rem}}
