@@ -62,3 +62,64 @@ button,a{font:inherit}.app-shell{max-width:1160px;margin:auto;padding:0 34px}.to
 .file-picker{display:grid;gap:7px;padding:11px;border:1px dashed #cbd7de;border-radius:9px;background:#f8fafb;color:#61778a;font-size:10px;font-weight:700}
 .file-picker input{padding:6px;background:#fff;font-size:10px}
 .selected-file{font-size:10px;color:#8a6b2e;overflow-wrap:anywhere}
+
+/* CARDEK official purple-and-gold identity */
+:root{--cardek-purple:#51217d;--cardek-purple-dark:#321052;--cardek-purple-mid:#6d3ba0;--cardek-gold:#d6a642;--cardek-gold-light:#f4dfaa;--cardek-ink:#2e1b40;--cardek-muted:#74667f;font-family:'DM Sans',sans-serif;color:var(--cardek-ink);background:#faf8fc}
+body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf8fc}
+.app-shell{max-width:1220px}
+.topbar{border-bottom-color:#e8deef}
+.brand{gap:12px;color:var(--cardek-purple-dark)}
+.brand-crest{width:62px;height:72px;object-fit:contain;display:block;flex:0 0 auto}
+.brand strong{font-size:18px;letter-spacing:1.5px;color:var(--cardek-purple-dark)}
+.brand small{color:#8b6b9e;letter-spacing:1.8px}
+.secure{color:#766184}
+.hero{gap:30px;min-height:390px}
+.eyebrow,.step-label{color:#9b6d1c}
+.hero h1{color:var(--cardek-purple-dark)}
+.hero h1 em{color:var(--cardek-gold)}
+.hero-copy>p{color:#74677e}
+.hero-points span{color:#5f4b70}
+.hero-points svg,.step-label svg{color:var(--cardek-gold)}
+.hero-art{height:320px;min-width:0}
+.hero-photo-stack{inset:0;border-radius:24px;background:linear-gradient(145deg,#351451,#6b4290);border:4px solid #fff;box-shadow:0 18px 45px #35145122}
+.hero-photo-stack:after{background:linear-gradient(180deg,#28103a08 35%,#28103a9c 100%)}
+.hero-photo{object-fit:contain;object-position:center center;padding:7px;transform:none;background:linear-gradient(135deg,#351451,#704b91)}
+.hero-photo.active{transform:none}
+.hero-photo-caption{left:20px;bottom:23px;color:#fff;text-shadow:0 2px 12px #1b082c}
+.hero-photo-dots button.active{background:var(--cardek-gold)}
+.access-card{border-color:#e8deef;box-shadow:0 18px 50px #3514510c}
+.card-heading h2{color:var(--cardek-purple-dark)}
+.card-heading p{color:#796b83}
+.campus-chip{background:#f7f0df;color:#805b18}
+.choice-card{border-color:#e8deef}
+.choice-card:hover{border-color:var(--cardek-gold);box-shadow:0 10px 24px #35145112}
+.choice-icon,.feature-row>span:first-child{background:#f1e8f7;color:var(--cardek-purple)}
+.choice-title{color:var(--cardek-purple-dark)}
+.choice-sub{color:#85778e}
+.choice-arrow{color:#a88a54}
+.google-button,.primary-button{background:linear-gradient(110deg,var(--cardek-purple-dark),var(--cardek-purple-mid));}
+.google-button:hover,.primary-button:hover{background:linear-gradient(110deg,#421568,#7948a8)}
+.selection-summary span{background:#f5eff9;color:#5e4770}
+.selection-summary svg{color:var(--cardek-gold)}
+.portal-banner{background:#f5eff9}
+.portal-icon{background:var(--cardek-purple);color:#f5d98f}
+.portal-banner small,.course-code{color:#9b6d1c}
+.portal-banner h3{color:var(--cardek-purple-dark)}
+.coming-soon{color:#805b18;background:#faf3e3}
+.registration-fields input:focus,.course-select-row select:focus,.new-course-form input:focus,.new-course-form textarea:focus,.curriculum-course-picker select:focus,.curriculum-form input:focus,.curriculum-form textarea:focus,.curriculum-form select:focus{border-color:var(--cardek-purple);box-shadow:0 0 0 3px #51217d18}
+.outline-button:hover{border-color:var(--cardek-gold);color:var(--cardek-purple)}
+.teacher-course-manager h3,.assigned-course-top h4,.curriculum-form h4,.curriculum-module h4{color:var(--cardek-purple-dark)}
+.course-total{background:#f4edf8}
+.course-total strong{color:var(--cardek-purple)}
+.curriculum-panel{border-color:#e8deef;background:#fbf9fd}
+.course-notice{background:#f2f8f2}
+.footer{color:#91859a}
+@media(max-width:700px){
+ .brand-crest{width:50px;height:59px}
+ .brand strong{font-size:16px}
+ .hero{gap:16px}
+ .hero-art{height:clamp(210px,62vw,300px);width:100%}
+ .hero-photo-stack{border-radius:18px}
+ .hero-photo{padding:5px}
+}
+@media(max-width:390px){.brand-crest{width:45px;height:54px}.brand strong{font-size:14px}.brand small{font-size:8px}}
