@@ -294,7 +294,7 @@ function App() {
     sessionStorage.setItem('cardek-role', role);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin }
+      options: { redirectTo: 'https://cardektrainingcollege.com' }
     });
     if (error) setNotice(error.message);
     setBusy(false);
