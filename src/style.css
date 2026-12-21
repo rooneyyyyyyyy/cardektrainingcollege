@@ -176,3 +176,16 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
 .portal-entry-action{display:inline-flex;align-items:center;gap:8px;margin-top:auto;color:#51217d;font-weight:800}
 .teacher-entry .portal-entry-action{color:#8b641e}
 @media(max-width:650px){.portal-entry-section{width:calc(100% - 24px);padding:20px 15px;border-radius:18px}.portal-entry-grid{grid-template-columns:1fr;gap:12px}.portal-entry-card{min-height:0;padding:19px}.portal-entry-copy{font-size:.9rem}}
+
+
+/* Dedicated student dashboard navigation */
+.student-dashboard-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.student-dashboard-nav button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:112px;padding:16px;border:1px solid #e5d9ee;border-radius:15px;background:linear-gradient(145deg,#fff,#f8f4fb);color:#51217d;text-align:left;cursor:pointer}
+.student-dashboard-nav button:hover{border-color:#d6a642;box-shadow:0 8px 22px #35145112;transform:translateY(-2px)}
+.student-dashboard-nav b{font-size:14px;color:#321052}
+.student-dashboard-nav small{font-size:11px;color:#786c82}
+.student-dashboard-nav svg{color:#9b6d1c}
+.portal-area{width:100%}
+.student-catalogue{scroll-margin-top:18px}
+.student-my-learning,.student-content-grid section{scroll-margin-top:18px}
+@media(max-width:650px){.student-dashboard-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.student-dashboard-nav button{min-height:100px;padding:13px}.student-dashboard-nav b{font-size:12px}}
