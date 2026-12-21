@@ -48,6 +48,18 @@ function App() {
   const [heroSlide, setHeroSlide] = useState(0);
 
 
+  const publicProgrammes = [
+    'Advanced CNA',
+    'Caregiving',
+    'Health Care',
+    'Cosmetology',
+    'Counselling',
+    'Artificial Intelligence',
+    'IT Assistant',
+    'Orthopedics & Trauma',
+    'Reflexology'
+  ];
+
   const collegePhotos = [
     {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.11.43.jpeg',label:'Celebrating achievement'},
     {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.33.25.jpeg',label:'Practical hair and beauty training'},
@@ -453,6 +465,22 @@ function App() {
         </div>}
 
         {notice && <div className="notice" role="status">{notice}</div>}
+      </section>
+
+      <section className="public-programmes" aria-labelledby="public-programmes-title">
+        <div className="public-programmes-heading">
+          <span className="step-label">EXPLORE OUR COURSES</span>
+          <h2 id="public-programmes-title">Training programmes at Cardek Training College</h2>
+          <p>Cardek Training College has published training programmes including Advanced CNA, Caregiving and Health Care, alongside other skills and professional learning areas. Course details are confirmed by the college.</p>
+        </div>
+        <div className="public-programme-grid">
+          {publicProgrammes.map(name => <article className="public-programme-card" key={name}>
+            <BookOpen size={19} aria-hidden="true" />
+            <h3>{name}</h3>
+            {name === 'Advanced CNA' && <p>Explore the Advanced CNA training programme listed in the college course catalogue.</p>}
+          </article>)}
+        </div>
+        <p className="public-programmes-note">For current entry requirements, course duration, fees, campus availability, practical training arrangements and awarding or regulatory details, confirm directly with Cardek Training College before enrolling.</p>
       </section>
 
       <footer className="footer"><span>© {new Date().getFullYear()} Cardek Training College</span><span>Learning for a brighter tomorrow</span></footer>
