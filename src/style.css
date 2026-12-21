@@ -189,3 +189,67 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
 .student-catalogue{scroll-margin-top:18px}
 .student-my-learning,.student-content-grid section{scroll-margin-top:18px}
 @media(max-width:650px){.student-dashboard-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.student-dashboard-nav button{min-height:100px;padding:13px}.student-dashboard-nav b{font-size:12px}}
+
+
+/* Cardek LMS dashboard — inspired by university learning portals */
+.portal-area{max-width:100%;width:100%}
+.portal-welcome{width:100%}
+.student-portal-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.student-sidebar{position:sticky;top:16px;display:flex;flex-direction:column;gap:5px;padding:15px 12px;border:1px solid #e8deef;border-radius:18px;background:#fff;box-shadow:0 8px 26px #35145108}
+.student-sidebar-label{padding:5px 10px 12px;color:#9b6d1c;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.student-sidebar>button{display:flex;align-items:center;gap:11px;width:100%;padding:12px 11px;border:0;border-radius:10px;background:transparent;color:#665775;text-align:left;font:700 12px 'DM Sans',sans-serif;cursor:pointer}
+.student-sidebar>button svg{color:#8a6aa2;flex:0 0 auto}
+.student-sidebar>button.active{background:#f2eaf8;color:#421568}
+.student-sidebar>button.active svg{color:#9b6d1c}
+.student-sidebar>button small{margin-left:auto;display:grid;place-items:center;min-width:21px;height:21px;border-radius:20px;background:#f8efd9;color:#805b18;font-size:10px}
+.student-sidebar-campus{display:grid;gap:5px;margin-top:18px;padding:14px 11px;border-top:1px solid #eee7f2}
+.student-sidebar-campus span,.student-eyebrow,.student-section-title>div>span{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#9b6d1c}
+.student-sidebar-campus strong{font-size:12px;color:#321052}
+.student-sidebar-campus small{font-size:10px;color:#887a91}
+.student-main-panel{min-width:0}
+.student-page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 20px;padding:22px 24px;border:1px solid #e8deef;border-radius:17px;background:linear-gradient(120deg,#fff,#f6effa)}
+.student-page-heading h2{margin:5px 0;color:#321052;font:800 clamp(20px,2.6vw,27px) Manrope,sans-serif}
+.student-page-heading p{margin:0;color:#796b83;font-size:12px}
+.student-refresh{padding:9px 12px;border:1px solid #e2d5eb;border-radius:9px;background:#fff;color:#51217d;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.student-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:16px}
+.student-stat-grid article{display:grid;gap:6px;padding:16px;border:1px solid #e9e1ef;border-radius:14px;background:#fff}
+.student-stat-grid article span{font-size:9px;font-weight:900;letter-spacing:1px;color:#897696}
+.student-stat-grid article strong{font:800 27px Manrope;color:#51217d}
+.student-stat-grid article small{font-size:10px;color:#86788e}
+.student-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.student-overview-card{min-width:0;padding:17px;border:1px solid #e9e1ef;border-radius:15px;background:#fff}
+.student-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.student-section-title h3{margin:4px 0 0;color:#321052;font:800 15px Manrope}
+.student-section-title>button{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:#805b18;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.student-empty-inline{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:15px 4px;color:#806494}
+.student-empty-inline strong{font-size:12px;color:#321052}
+.student-empty-inline p,.student-muted{margin:0;color:#83768d;font-size:11px;line-height:1.6}
+.student-course-row{display:flex;align-items:center;gap:11px;width:100%;padding:12px 2px;border:0;border-bottom:1px solid #f0ebf3;background:#fff;text-align:left;cursor:pointer}
+.student-course-symbol{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:#f2eaf8;color:#51217d}
+.student-course-row>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.student-course-row b,.student-discover-row b{font-size:11px;color:#3a2050}
+.student-course-row small,.student-discover-row small{font-size:9px;color:#887b91}
+.student-course-row>svg{color:#a48c62}
+.student-discover-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f0ebf3}
+.student-discover-row>div{display:grid;gap:4px;min-width:0}
+.student-discover-row button{padding:6px 10px;border:1px solid #e5d9ee;border-radius:8px;background:#fff;color:#51217d;font-size:10px;font-weight:800;cursor:pointer}
+.student-recent-assessments{margin-bottom:16px}
+.student-assessment-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f0ebf3}
+.student-assessment-row>span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fbf3df;color:#946a1d}
+.student-assessment-row>div{display:grid;gap:4px;flex:1;min-width:0}
+.student-assessment-row b{font-size:11px;color:#3a2050}
+.student-assessment-row small{font-size:9px;color:#897b92}
+.student-assessment-row time{font-size:9px;color:#805b18;white-space:nowrap}
+.student-assessment-card{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:10px 0;padding:15px;border:1px solid #e9e1ef;border-radius:12px;background:#fff}
+.student-assessment-card h4{margin:4px 0;color:#321052;font-size:13px}
+.student-assessment-card p{grid-column:1/-1;margin:0;color:#776a81;font-size:11px;line-height:1.55}
+.student-assessment-card>div:nth-child(2){display:grid;gap:5px;text-align:right;color:#805b18;font-size:10px}
+.student-assessment-card>div:nth-child(2) small{color:#877a8e}
+.student-portal-footer{display:flex;align-items:center;gap:8px;margin-top:18px;padding:12px 14px;border-radius:10px;background:#f5f0f8;color:#776783;font-size:10px}
+.student-portal-footer svg{color:#8c6a24}
+.student-my-learning>h3{margin:0 0 14px;font:800 18px Manrope;color:#321052}
+.student-my-learning .empty-courses{padding:28px}
+.student-my-learning .empty-courses .primary-button{margin-top:12px}
+.student-my-learning .student-course-card{margin:0 0 14px}
+@media(max-width:850px){.student-portal-layout{grid-template-columns:190px minmax(0,1fr);gap:13px}.student-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-overview-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.student-portal-layout{grid-template-columns:1fr;gap:12px}.student-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:10px}.student-sidebar-label,.student-sidebar-campus{grid-column:1/-1}.student-sidebar>button{padding:10px 8px;font-size:10px}.student-page-heading{padding:16px;align-items:flex-start}.student-page-heading p{font-size:10px}.student-refresh{padding:8px;font-size:10px}.student-stat-grid{gap:8px}.student-stat-grid article{padding:12px}.student-stat-grid article strong{font-size:23px}.student-assessment-card{grid-template-columns:1fr}.student-assessment-card>div:nth-child(2){text-align:left}}
