@@ -336,7 +336,7 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="/" onClick={(e) => { e.preventDefault(); setCampus(''); setRole(''); }}>
-          <div className="brand-mark"><GraduationCap size={25} strokeWidth={2.2} /></div>
+          <img className="brand-crest" src="/cardek-crest.svg" alt="Cardek Training College crest" />
           <span><strong>CARDEK</strong><small>TRAINING COLLEGE</small></span>
         </a>
         <div className="topbar-right"><span className="secure"><ShieldCheck size={15}/> Official College Portal</span></div>
