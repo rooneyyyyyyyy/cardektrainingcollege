@@ -42,6 +42,7 @@ function App() {
   const [lessonDrafts, setLessonDrafts] = useState({});
   const [assessmentDraft, setAssessmentDraft] = useState({title:'',assessment_type:'assignment',instructions:'',due_at:'',total_marks:'100'});
   const [resourceDraft, setResourceDraft] = useState({title:'',resource_type:'link',resource_url:''});
+  const [selectedMaterialFile, setSelectedMaterialFile] = useState(null);
   const [studentCourses, setStudentCourses] = useState([]);
   const [studentLearning, setStudentLearning] = useState([]);
   const [heroSlide, setHeroSlide] = useState(0);
@@ -118,10 +119,22 @@ function App() {
   }
 
   async function addResource() {
-    if(!resourceDraft.title.trim() || !resourceDraft.resource_url.trim()) {setCourseNotice('Add a material title and a valid URL.');return;}
-    const {error}=await supabase.from('course_resources').insert({course_id:curriculumCourseId,branch_id:profile.branch_id,teacher_id:user.id,title:resourceDraft.title.trim(),resource_type:resourceDraft.resource_type,resource_url:resourceDraft.resource_url.trim()});
+    if(!resourceDraft.title.trim() || (!resourceDraft.resource_url.trim() && !selectedMaterialFile)) {setCourseNotice('Add a material title and either a URL or a file.');return;}
+    setCurriculumBusy(true);
+    let finalUrl=resourceDraft.resource_url.trim();
+    let finalType=resourceDraft.resource_type;
+    if(selectedMaterialFile) {
+      const safeName=selectedMaterialFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+      const path=user.id+'/'+curriculumCourseId+'/'+Date.now()+'-'+safeName;
+      const {error:uploadError}=await supabase.storage.from('course-materials').upload(path,selectedMaterialFile,{upsert:false});
+      if(uploadError) {setCourseNotice(uploadError.message);setCurriculumBusy(false);return;}
+      finalUrl=supabase.storage.from('course-materials').getPublicUrl(path).data.publicUrl;
+      finalType='document';
+    }
+    const {error}=await supabase.from('course_resources').insert({course_id:curriculumCourseId,branch_id:profile.branch_id,teacher_id:user.id,title:resourceDraft.title.trim(),resource_type:finalType,resource_url:finalUrl});
     if(error) setCourseNotice(error.message);
-    else {setResourceDraft({title:'',resource_type:'link',resource_url:''});setCourseNotice('Learning material added.');await loadCurriculum();}
+    else {setResourceDraft({title:'',resource_type:'link',resource_url:''});setSelectedMaterialFile(null);setCourseNotice('Learning material added for enrolled students.');await loadCurriculum();}
+    setCurriculumBusy(false);
   }
 
   async function loadStudentLearning() {
@@ -421,7 +434,7 @@ function App() {
                 {curriculumBusy?<p className="portal-hint">Loading course content…</p>:curriculumModules.map(mod=><article className="curriculum-module" key={mod.id}><div><span className="course-code">MODULE {mod.sort_order}</span><h4>{mod.title}</h4><p>{mod.description}</p></div>{mod.lessons.map(lesson=><div className="curriculum-lesson" key={lesson.id}><b>{lesson.title}</b><p>{lesson.content}</p>{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Notes ↗</a>}</div>)}<div className="curriculum-form compact-form"><strong>Add lesson to this module</strong><input placeholder="Lesson title" value={lessonDrafts[mod.id]?.title||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],title:e.target.value}}))}/><textarea placeholder="Lesson notes / teaching content" rows="3" value={lessonDrafts[mod.id]?.content||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],content:e.target.value}}))}/><div className="form-two"><input placeholder="Video URL (optional)" value={lessonDrafts[mod.id]?.video_url||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],video_url:e.target.value}}))}/><input placeholder="Notes / file URL (optional)" value={lessonDrafts[mod.id]?.resource_url||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],resource_url:e.target.value}}))}/></div><button className="outline-button" onClick={()=>addLesson(mod.id)}>Save lesson</button></div></article>)}
                 <div className="curriculum-two-col">
                   <div className="curriculum-form"><h4>2. Publish assignment, CAT or exam</h4><input placeholder="Assessment title" value={assessmentDraft.title} onChange={e=>setAssessmentDraft(v=>({...v,title:e.target.value}))}/><select value={assessmentDraft.assessment_type} onChange={e=>setAssessmentDraft(v=>({...v,assessment_type:e.target.value}))}><option value="assignment">Assignment</option><option value="cat">CAT</option><option value="exam">Exam</option></select><textarea placeholder="Instructions for students" rows="3" value={assessmentDraft.instructions} onChange={e=>setAssessmentDraft(v=>({...v,instructions:e.target.value}))}/><div className="form-two"><label>Due date<input type="datetime-local" value={assessmentDraft.due_at} onChange={e=>setAssessmentDraft(v=>({...v,due_at:e.target.value}))}/></label><label>Total marks<input type="number" min="1" value={assessmentDraft.total_marks} onChange={e=>setAssessmentDraft(v=>({...v,total_marks:e.target.value}))}/></label></div><button className="primary-button compact" onClick={addAssessment}>Publish assessment</button>{curriculumAssessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks</small></div>)}</div>
-                  <div className="curriculum-form"><h4>3. Add learning material</h4><input placeholder="Material title" value={resourceDraft.title} onChange={e=>setResourceDraft(v=>({...v,title:e.target.value}))}/><select value={resourceDraft.resource_type} onChange={e=>setResourceDraft(v=>({...v,resource_type:e.target.value}))}><option value="link">Web link</option><option value="document">Document / notes</option><option value="video">Video</option></select><input type="url" placeholder="Paste material URL" value={resourceDraft.resource_url} onChange={e=>setResourceDraft(v=>({...v,resource_url:e.target.value}))}/><button className="primary-button compact" onClick={addResource}>Add material</button>{curriculumResources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</div>
+                  <div className="curriculum-form"><h4>3. Add learning material</h4><input placeholder="Material title" value={resourceDraft.title} onChange={e=>setResourceDraft(v=>({...v,title:e.target.value}))}/><select value={resourceDraft.resource_type} onChange={e=>setResourceDraft(v=>({...v,resource_type:e.target.value}))}><option value="link">Web link</option><option value="document">Document / notes</option><option value="video">Video</option></select><input type="url" placeholder="Paste material URL (optional if uploading a file)" value={resourceDraft.resource_url} onChange={e=>setResourceDraft(v=>({...v,resource_url:e.target.value}))}/><label className="file-picker">Or upload PDF, Office document, image or MP4 (max 50 MB)<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.mp4" onChange={e=>setSelectedMaterialFile(e.target.files?.[0]||null)}/></label>{selectedMaterialFile&&<small className="selected-file">Selected: {selectedMaterialFile.name}</small>}<button className="primary-button compact" onClick={addResource} disabled={curriculumBusy}>{curriculumBusy?'Uploading…':'Add material'}</button>{curriculumResources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</div>
                 </div>
                 <p className="portal-hint">Content is limited to this campus and is visible to students with an active enrolment in this course.</p>
               </div>}
