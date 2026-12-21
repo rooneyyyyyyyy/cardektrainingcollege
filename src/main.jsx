@@ -477,7 +477,7 @@ function App() {
           {publicProgrammes.map(name => <article className="public-programme-card" key={name}>
             <BookOpen size={19} aria-hidden="true" />
             <h3>{name}</h3>
-            {name === 'Advanced CNA' && <p>Explore the Advanced CNA training programme listed in the college course catalogue.</p>}
+            {name === 'Advanced CNA' && <><p>Explore the Advanced CNA training programme listed in the college course catalogue.</p><a className="public-programme-link" href="/courses/advanced-cna/">View course details <ArrowRight size={14}/></a></>}
           </article>)}
         </div>
         <p className="public-programmes-note">For current entry requirements, course duration, fees, campus availability, practical training arrangements and awarding or regulatory details, confirm directly with Cardek Training College before enrolling.</p>
