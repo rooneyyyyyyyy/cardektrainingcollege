@@ -8,7 +8,7 @@ import {
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
@@ -415,7 +415,7 @@ function App() {
         <div className="topbar-right"><span className="secure"><ShieldCheck size={15}/> Official College Portal</span></div>
       </header>
 
-      <section className="hero">
+      {!role && !user && <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><Sparkles size={15}/> LEARN • TEACH • GROW</div>
           <h1>Your college.<br/><em>Your next chapter.</em></h1>
@@ -501,11 +501,12 @@ function App() {
           {!profile ? <div className="profile-confirm">
             <p>Confirm your portal details to finish setting up your account.</p>
             {role === 'teacher' && <div className="registration-fields"><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
-            {role === 'student' && <div className="registration-fields"><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
+            
             <div className="selection-summary"><span><MapPin size={15}/>{campus || 'Campus selected'}</span><span><GraduationCap size={15}/>{role || 'Role selected'}</span></div>
             <button className="primary-button" onClick={saveSelectedProfile} disabled={busy}>{busy ? 'Saving…' : 'Enter my portal'}<ArrowRight size={17}/></button>
           </div> : <div className="portal-welcome">
             <div className="portal-banner"><span className="portal-icon">{profile.role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{profile.branches?.name || campus + ' Campus'}</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
+            {profile.role === 'student' && <nav className="student-dashboard-nav" aria-label="Student dashboard"><button onClick={()=>document.getElementById('student-catalogue')?.scrollIntoView({behavior:'smooth'})}><BookOpen size={19}/><b>Find courses</b><small>Browse & enrol</small></button><button onClick={()=>document.getElementById('student-my-learning')?.scrollIntoView({behavior:'smooth'})}><BookMarked size={19}/><b>My learning</b><small>Lessons & modules</small></button><button onClick={()=>document.getElementById('student-assessments')?.scrollIntoView({behavior:'smooth'})}><CheckCircle2 size={19}/><b>Assessments</b><small>CATs & exams</small></button><button onClick={()=>document.getElementById('student-materials')?.scrollIntoView({behavior:'smooth'})}><ArrowRight size={19}/><b>Materials</b><small>Study resources</small></button></nav>}
             {profile.role === 'teacher' && profile.account_status !== 'active' ? <div className="teacher-pending"><ShieldCheck size={23}/><div><strong>Registration awaiting approval</strong><p>Your teacher account must be activated by college administration before you can manage courses and view student enrolments.</p></div></div> :
             profile.role === 'teacher' ? <section className="teacher-course-manager">
               <div className="course-manager-heading"><div><h3>My teaching courses</h3><p>Choose from the college catalogue or add a new course.</p></div><button className="outline-button" onClick={() => setNewCourseOpen(v => !v)}>{newCourseOpen ? 'Close' : '+ Add course'}</button></div>
@@ -529,7 +530,7 @@ function App() {
               <button className="refresh-courses" onClick={loadTeacherDashboard} disabled={courseBusy}>↻ Refresh course and enrolment figures</button>
             </section> :
             <div className="student-learning">
-              <section className="student-catalogue">
+              <section className="student-catalogue" id="student-catalogue">
                 <div className="course-manager-heading"><div><h3>Courses offered at {profile.branches?.name || campus + ' Campus'}</h3><p>These are courses your campus teachers have added. Choose a course to enrol.</p></div><button className="outline-button" onClick={() => { loadAvailableCourses(); loadStudentLearning(); }}>↻ Refresh</button></div>
                 {enrolmentNotice && <div className="course-notice">{enrolmentNotice}</div>}
                 {availableCourses.length === 0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No teacher-published courses yet</strong><p>Courses will appear here as soon as a teacher at your campus adds them to their teaching list.</p></div> :
@@ -546,8 +547,8 @@ function App() {
                   })}</div>}
               </section>
               {studentCourses.some(item => item.status === 'pending_payment') && <section className="pending-enrolments"><h3>Enrolment requests awaiting payment</h3>{studentCourses.filter(item => item.status === 'pending_payment').map(item=><p key={item.id}>{item.courses?.name} — payment confirmation is needed before course materials unlock.</p>)}</section>}
-              <section className="student-my-learning"><h3>My Learning</h3>
-                {studentLearning.length===0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No active courses yet</strong><p>Once you enrol in a free course, or your payment is confirmed for a paid course, its teacher-published modules, lessons, assignments and materials will appear here.</p></div> : studentLearning.map(item=><article className="student-course-card" key={item.course?.id}><h3>{item.course?.name}</h3><p>{item.course?.description}</p><div className="student-content-grid"><section><h4>Modules & lessons</h4>{item.modules.map(mod=><div className="student-module" key={mod.id}><strong>{mod.title}</strong>{mod.description&&<p>{mod.description}</p>}{mod.lessons.map(lesson=><div className="student-lesson" key={lesson.id}><b>{lesson.title}</b>{lesson.content&&<p>{lesson.content}</p>}{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Open lesson notes ↗</a>}</div>)}</div>)}</section><section><h4>Assignments, CATs & exams</h4>{item.assessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks {a.due_at?'· Due '+new Date(a.due_at).toLocaleString():''}</small><p>{a.instructions}</p></div>)}<h4>Learning materials</h4>{item.resources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</section></div></article>)}
+              <section className="student-my-learning" id="student-my-learning"><h3>My Learning</h3>
+                {studentLearning.length===0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No active courses yet</strong><p>Once you enrol in a free course, or your payment is confirmed for a paid course, its teacher-published modules, lessons, assignments and materials will appear here.</p></div> : studentLearning.map(item=><article className="student-course-card" key={item.course?.id}><h3>{item.course?.name}</h3><p>{item.course?.description}</p><div className="student-content-grid"><section><h4>Modules & lessons</h4>{item.modules.map(mod=><div className="student-module" key={mod.id}><strong>{mod.title}</strong>{mod.description&&<p>{mod.description}</p>}{mod.lessons.map(lesson=><div className="student-lesson" key={lesson.id}><b>{lesson.title}</b>{lesson.content&&<p>{lesson.content}</p>}{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Open lesson notes ↗</a>}</div>)}</div>)}</section><section id="student-assessments"><h4>Assignments, CATs & exams</h4>{item.assessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks {a.due_at?'· Due '+new Date(a.due_at).toLocaleString():''}</small><p>{a.instructions}</p></div>)}<h4 id="student-materials">Learning materials</h4>{item.resources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</section></div></article>)}
               </section>
               <button className="refresh-courses" onClick={() => { loadAvailableCourses(); loadStudentLearning(); }}>↻ Refresh my learning</button>
             </div>}
@@ -559,7 +560,7 @@ function App() {
         {notice && <div className="notice" role="status">{notice}</div>}
       </section>
 
-      <section className="public-programmes" aria-labelledby="public-programmes-title">
+      {!role && !user && <section className="public-programmes" aria-labelledby="public-programmes-title">
         <div className="public-programmes-heading">
           <span className="step-label">EXPLORE OUR COURSES</span>
           <h2 id="public-programmes-title">Training programmes at Cardek Training College</h2>
@@ -575,7 +576,7 @@ function App() {
         <p className="public-programmes-note">For current entry requirements, course duration, fees, campus availability, practical training arrangements and awarding or regulatory details, confirm directly with Cardek Training College before enrolling.</p>
       </section>
 
-      <footer className="footer"><span>© {new Date().getFullYear()} Cardek Training College</span><span>Learning for a brighter tomorrow</span></footer>
+      {!role && !user && <footer className="footer"><span>© {new Date().getFullYear()} Cardek Training College</span><span>Learning for a brighter tomorrow</span></footer>}
     </main>
   );
 }
