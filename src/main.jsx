@@ -90,7 +90,8 @@ function App() {
       const moduleIds = new Set(moduleRows.map(x=>x.id));
       setCurriculumModules(moduleRows.map(x=>({...x,lessons:(l.data||[]).filter(y=>y.module_id===x.id)})));
       setCurriculumAssessments(a.data || []);
-      setCurriculumResources(r.data || []);
+      const resourceRows=await Promise.all((r.data||[]).map(async item=>({...item,resource_url:item.resource_url.startsWith('storage://')?(await supabase.storage.from('course-materials').createSignedUrl(item.resource_url.slice(10),3600)).data?.signedUrl||'':item.resource_url})));
+      setCurriculumResources(resourceRows);
     }
     setCurriculumBusy(false);
   }
@@ -128,7 +129,7 @@ function App() {
       const path=user.id+'/'+curriculumCourseId+'/'+Date.now()+'-'+safeName;
       const {error:uploadError}=await supabase.storage.from('course-materials').upload(path,selectedMaterialFile,{upsert:false});
       if(uploadError) {setCourseNotice(uploadError.message);setCurriculumBusy(false);return;}
-      finalUrl=supabase.storage.from('course-materials').getPublicUrl(path).data.publicUrl;
+      finalUrl='storage://'+path;
       finalType='document';
     }
     const {error}=await supabase.from('course_resources').insert({course_id:curriculumCourseId,branch_id:profile.branch_id,teacher_id:user.id,title:resourceDraft.title.trim(),resource_type:finalType,resource_url:finalUrl});
@@ -151,7 +152,8 @@ function App() {
       ]);
       const modules= m.data||[];
       const lessons=await supabase.from('course_lessons').select('id,module_id,title,content,video_url,resource_url').in('module_id',modules.map(x=>x.id).length?modules.map(x=>x.id):['00000000-0000-0000-0000-000000000000']);
-      return {course:row.courses,modules:modules.map(x=>({...x,lessons:(lessons.data||[]).filter(y=>y.module_id===x.id)})),assessments:a.data||[],resources:r.data||[]};
+      const resources=await Promise.all((r.data||[]).map(async item=>({...item,resource_url:item.resource_url.startsWith('storage://')?(await supabase.storage.from('course-materials').createSignedUrl(item.resource_url.slice(10),3600)).data?.signedUrl||'':item.resource_url})));
+      return {course:row.courses,modules:modules.map(x=>({...x,lessons:(lessons.data||[]).filter(y=>y.module_id===x.id)})),assessments:a.data||[],resources};
     }));
     setStudentLearning(content);
   }
