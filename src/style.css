@@ -136,3 +136,6 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
 .public-programme-card p{margin:8px 0 0;color:#65596d;font-size:.9rem;line-height:1.55}
 .public-programmes-note{margin:24px 0 0;padding:14px 17px;border-left:3px solid #d6a642;border-radius:8px;background:#fff9eb;color:#5e5368;font-size:.9rem;line-height:1.65}
 @media(max-width:600px){.public-programmes{width:calc(100% - 24px);margin:28px auto 40px;padding:22px 16px;border-radius:20px}.public-programme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.public-programme-card{min-height:106px;padding:14px}.public-programme-card h3{font-size:.92rem}}
+
+.public-programme-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#51217d;font-size:.88rem;font-weight:800;text-decoration:none}
+.public-programme-link:hover{text-decoration:underline}
