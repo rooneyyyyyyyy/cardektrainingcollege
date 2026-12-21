@@ -58,3 +58,7 @@ button,a{font:inherit}.app-shell{max-width:1160px;margin:auto;padding:0 34px}.to
 .student-assessment small{display:block;font-size:9px;color:#9b742b;margin-top:5px}
 .student-resource{display:block;margin-top:8px;padding:10px;border:1px solid #e7ecef;border-radius:8px;color:#9b742b;font-size:10px;font-weight:700;text-decoration:none}
 @media(max-width:600px){.hero-art{height:220px;min-height:220px}.curriculum-panel{padding:12px}.curriculum-two-col,.student-content-grid{grid-template-columns:1fr}.hero-photo-caption{font-size:12px;left:12px;bottom:19px}.hero-photo-dots{right:12px;bottom:20px}}
+
+.file-picker{display:grid;gap:7px;padding:11px;border:1px dashed #cbd7de;border-radius:9px;background:#f8fafb;color:#61778a;font-size:10px;font-weight:700}
+.file-picker input{padding:6px;background:#fff;font-size:10px}
+.selected-file{font-size:10px;color:#8a6b2e;overflow-wrap:anywhere}
