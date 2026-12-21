@@ -20,7 +20,6 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [staffNumber, setStaffNumber] = useState('');
   const [phone, setPhone] = useState('');
   const [teacherCourses, setTeacherCourses] = useState([]);
   const [collegeCourses, setCollegeCourses] = useState([]);
@@ -376,13 +375,12 @@ function App() {
     const selectedCampus = campus || sessionStorage.getItem('cardek-campus');
     const selectedRole = role || sessionStorage.getItem('cardek-role');
     const { data: branch, error: branchError } = await supabase.from('branches').select('id,name').eq('code', String(selectedCampus).toUpperCase()).single();
-    if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamangu or Rongai.'); setBusy(false); return; }
+    if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamangu, Rongai or Kabati.'); setBusy(false); return; }
     const payload = {
       full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || '',
       school_email: (user.email || '').toLowerCase(),
       contact_email: (user.email || '').toLowerCase(),
       phone: phone.trim() || null,
-      staff_number: selectedRole === 'teacher' ? (staffNumber.trim() || null) : null,
       role: selectedRole,
       branch_id: branch.id,
       account_status: 'pending',
@@ -421,7 +419,7 @@ function App() {
         <div className="hero-copy">
           <div className="eyebrow"><Sparkles size={15}/> LEARN • TEACH • GROW</div>
           <h1>Your college.<br/><em>Your next chapter.</em></h1>
-          <p>One connected digital space for Cardek Training College students and teachers at Kamangu and Rongai.</p>
+          <p>One connected digital space for Cardek Training College students and teachers at Kamangu, Rongai and Kabati.</p>
           <div className="hero-points">
             <span><CheckCircle2 size={16}/> Student learning space</span>
             <span><CheckCircle2 size={16}/> Teacher workspace</span>
@@ -462,7 +460,7 @@ function App() {
         {!user && step !== 'campus' && <button className="back-button" onClick={back}><ArrowLeft size={15}/> Back</button>}
 
         {!user && step === 'campus' && <div className="choice-grid">
-          {['Kamangu', 'Rongai'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
+          {['Kamangu', 'Rongai', 'Kabati'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
             <span className="choice-icon"><Building2 size={25}/></span>
             <span className="choice-title">{name} Campus</span>
             <span className="choice-sub">{name + ' Branch'}</span>
@@ -502,7 +500,7 @@ function App() {
           </div>
           {!profile ? <div className="profile-confirm">
             <p>Confirm your portal details to finish setting up your account.</p>
-            {role === 'teacher' && <div className="registration-fields"><label>Staff number <span>(if already assigned)</span><input value={staffNumber} onChange={e => setStaffNumber(e.target.value)} placeholder="Enter your staff number" /></label><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
+            {role === 'teacher' && <div className="registration-fields"><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
             {role === 'student' && <div className="registration-fields"><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
             <div className="selection-summary"><span><MapPin size={15}/>{campus || 'Campus selected'}</span><span><GraduationCap size={15}/>{role || 'Role selected'}</span></div>
             <button className="primary-button" onClick={saveSelectedProfile} disabled={busy}>{busy ? 'Saving…' : 'Enter my portal'}<ArrowRight size={17}/></button>
