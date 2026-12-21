@@ -471,7 +471,7 @@ function App() {
         <div className="public-programmes-heading">
           <span className="step-label">EXPLORE OUR COURSES</span>
           <h2 id="public-programmes-title">Training programmes at Cardek Training College</h2>
-          <p>Cardek Training College has published training programmes including Advanced CNA, Caregiving and Health Care, alongside other skills and professional learning areas. Course details are confirmed by the college.</p>
+          <p>Looking for where to study CNA (Certified Nursing Assistant) in Kenya? Cardek Training College's published course catalogue includes an Advanced CNA training programme, as well as Caregiving and Health Care. Explore the college's training options and confirm the details with admissions.</p>
         </div>
         <div className="public-programme-grid">
           {publicProgrammes.map(name => <article className="public-programme-card" key={name}>
