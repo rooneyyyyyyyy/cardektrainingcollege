@@ -159,3 +159,20 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
 .pending-enrolments p{font-size:10px;color:#806a45;line-height:1.5;margin:6px 0}
 .student-my-learning{margin-top:22px}
 @media(max-width:600px){.student-catalogue{padding:12px}.student-catalogue-grid{grid-template-columns:1fr}.student-catalogue-card{padding:13px}}
+
+
+/* Clear, separate student and teacher portal entry cards */
+.portal-entry-section{width:min(1120px,calc(100% - 40px));margin:0 auto 24px;padding:28px;border:1px solid #e8deef;border-radius:24px;background:linear-gradient(145deg,#fff,#f8f4fc);box-shadow:0 16px 42px #3514510b}
+.portal-entry-heading{text-align:center;margin:0 auto 22px;max-width:650px}
+.portal-entry-heading h2{margin:7px 0;color:#321052;font:800 clamp(1.5rem,3vw,2rem) Manrope,sans-serif}
+.portal-entry-heading p{margin:0;color:#74677e;line-height:1.6}
+.portal-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.portal-entry-card{display:flex;flex-direction:column;align-items:flex-start;gap:11px;min-height:205px;padding:24px;border:1px solid #e8deef;border-radius:18px;background:#fff;text-align:left;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.portal-entry-card:hover{transform:translateY(-3px);border-color:#d6a642;box-shadow:0 14px 30px #35145112}
+.portal-entry-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#f1e8f7;color:#51217d}
+.teacher-entry .portal-entry-icon{background:#fbf3df;color:#8b641e}
+.portal-entry-title{font:800 1.25rem Manrope,sans-serif;color:#321052}
+.portal-entry-copy{max-width:420px;color:#74677e;font-size:.95rem;line-height:1.6}
+.portal-entry-action{display:inline-flex;align-items:center;gap:8px;margin-top:auto;color:#51217d;font-weight:800}
+.teacher-entry .portal-entry-action{color:#8b641e}
+@media(max-width:650px){.portal-entry-section{width:calc(100% - 24px);padding:20px 15px;border-radius:18px}.portal-entry-grid{grid-template-columns:1fr;gap:12px}.portal-entry-card{min-height:0;padding:19px}.portal-entry-copy{font-size:.9rem}}
