@@ -602,7 +602,7 @@ function App() {
           </article>)}
         </div>
         <p className="public-programmes-note">For current entry requirements, course duration, fees, campus availability, practical training arrangements and awarding or regulatory details, confirm directly with Cardek Training College before enrolling.</p>
-      </section>
+      </section>}
 
       {!role && !user && <footer className="footer"><span>© {new Date().getFullYear()} Cardek Training College</span><span>Learning for a brighter tomorrow</span></footer>}
     </main>
