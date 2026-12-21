@@ -433,7 +433,7 @@ function App() {
           <div className="float-card float-bottom"><Users size={19}/><span>One college community</span></div>
           <div className="art-dot dot-one"></div><div className="art-dot dot-two"></div>
         </div>
-      </section>
+      </section>}
 
 
       {!user && !role && <section className="portal-entry-section" aria-label="Choose your college portal">
