@@ -32,6 +32,117 @@ function App() {
   const [newCourseOpen, setNewCourseOpen] = useState(false);
   const [newCourse, setNewCourse] = useState({ name: '', course_code: '', description: '', duration: '', fee_kes: '0' });
 
+  const [curriculumCourseId, setCurriculumCourseId] = useState('');
+  const [curriculumModules, setCurriculumModules] = useState([]);
+  const [curriculumAssessments, setCurriculumAssessments] = useState([]);
+  const [curriculumResources, setCurriculumResources] = useState([]);
+  const [curriculumBusy, setCurriculumBusy] = useState(false);
+  const [moduleTitle, setModuleTitle] = useState('');
+  const [moduleDescription, setModuleDescription] = useState('');
+  const [lessonDrafts, setLessonDrafts] = useState({});
+  const [assessmentDraft, setAssessmentDraft] = useState({title:'',assessment_type:'assignment',instructions:'',due_at:'',total_marks:'100'});
+  const [resourceDraft, setResourceDraft] = useState({title:'',resource_type:'link',resource_url:''});
+  const [studentCourses, setStudentCourses] = useState([]);
+  const [studentLearning, setStudentLearning] = useState([]);
+  const [heroSlide, setHeroSlide] = useState(0);
+
+
+  const collegePhotos = [
+    {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.11.43.jpeg',label:'Celebrating achievement'},
+    {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.33.25.jpeg',label:'Practical hair and beauty training'},
+    {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.33.26.jpeg',label:'Cardek graduation day'},
+    {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.33.27.jpeg',label:'Hands-on beauty training'},
+    {src:'https://raw.githubusercontent.com/rooneyyyyyyyy/cardektrainingcollege/main/supabase/WhatsApp%20Image%202026-12-21%20at%2013.34.56.jpeg',label:'Our graduates and college community'}
+  ];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setHeroSlide(v => (v + 1) % collegePhotos.length), 5200);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (profile?.role === 'teacher' && profile?.account_status === 'active' && teacherCourses.length && !curriculumCourseId) {
+      setCurriculumCourseId(teacherCourses[0].course_id);
+    }
+  }, [teacherCourses, profile?.role, profile?.account_status, curriculumCourseId]);
+
+  useEffect(() => {
+    if (profile?.role === 'teacher' && profile?.account_status === 'active' && curriculumCourseId) loadCurriculum();
+  }, [curriculumCourseId, profile?.id, profile?.account_status]);
+
+  useEffect(() => {
+    if (profile?.role === 'student' && profile?.account_status === 'active' && user?.id) loadStudentLearning();
+  }, [profile?.id, profile?.role, profile?.account_status, user?.id]);
+
+  async function loadCurriculum() {
+    if (!supabase || !curriculumCourseId || !profile?.branch_id) return;
+    setCurriculumBusy(true);
+    const [m,l,a,r] = await Promise.all([
+      supabase.from('course_modules').select('id,title,description,sort_order').eq('course_id',curriculumCourseId).eq('branch_id',profile.branch_id).order('sort_order'),
+      supabase.from('course_lessons').select('id,module_id,title,content,video_url,resource_url,sort_order').order('sort_order'),
+      supabase.from('course_assessments').select('id,title,assessment_type,instructions,due_at,total_marks,module_id').eq('course_id',curriculumCourseId).eq('branch_id',profile.branch_id).order('created_at',{ascending:false}),
+      supabase.from('course_resources').select('id,title,resource_type,resource_url,module_id').eq('course_id',curriculumCourseId).eq('branch_id',profile.branch_id).order('created_at',{ascending:false})
+    ]);
+    if (m.error || l.error || a.error || r.error) setCourseNotice([m.error,l.error,a.error,r.error].find(Boolean)?.message || 'Could not load course content.');
+    else {
+      const moduleRows = m.data || [];
+      const moduleIds = new Set(moduleRows.map(x=>x.id));
+      setCurriculumModules(moduleRows.map(x=>({...x,lessons:(l.data||[]).filter(y=>y.module_id===x.id)})));
+      setCurriculumAssessments(a.data || []);
+      setCurriculumResources(r.data || []);
+    }
+    setCurriculumBusy(false);
+  }
+
+  async function addModule() {
+    if (!moduleTitle.trim() || !curriculumCourseId) return;
+    const {error} = await supabase.from('course_modules').insert({course_id:curriculumCourseId,branch_id:profile.branch_id,created_by:user.id,title:moduleTitle.trim(),description:moduleDescription.trim()||null,sort_order:curriculumModules.length+1});
+    if(error) setCourseNotice(error.message);
+    else {setModuleTitle('');setModuleDescription('');setCourseNotice('Module added to this campus course.');await loadCurriculum();}
+  }
+
+  async function addLesson(moduleId) {
+    const draft = lessonDrafts[moduleId] || {};
+    if(!draft.title?.trim()) {setCourseNotice('Enter a lesson title first.');return;}
+    const module = curriculumModules.find(m=>m.id===moduleId);
+    const {error}=await supabase.from('course_lessons').insert({module_id:moduleId,title:draft.title.trim(),content:draft.content?.trim()||null,video_url:draft.video_url?.trim()||null,resource_url:draft.resource_url?.trim()||null,sort_order:(module?.lessons?.length||0)+1});
+    if(error) setCourseNotice(error.message);
+    else {setLessonDrafts(v=>({...v,[moduleId]:{}}));setCourseNotice('Lesson saved.');await loadCurriculum();}
+  }
+
+  async function addAssessment() {
+    if(!assessmentDraft.title.trim()) {setCourseNotice('Enter an assessment title.');return;}
+    const {error}=await supabase.from('course_assessments').insert({course_id:curriculumCourseId,branch_id:profile.branch_id,teacher_id:user.id,title:assessmentDraft.title.trim(),assessment_type:assessmentDraft.assessment_type,instructions:assessmentDraft.instructions.trim()||null,due_at:assessmentDraft.due_at?new Date(assessmentDraft.due_at).toISOString():null,total_marks:Math.max(1,Number(assessmentDraft.total_marks)||100)});
+    if(error) setCourseNotice(error.message);
+    else {setAssessmentDraft({title:'',assessment_type:'assignment',instructions:'',due_at:'',total_marks:'100'});setCourseNotice('Assessment published to enrolled students.');await loadCurriculum();}
+  }
+
+  async function addResource() {
+    if(!resourceDraft.title.trim() || !resourceDraft.resource_url.trim()) {setCourseNotice('Add a material title and a valid URL.');return;}
+    const {error}=await supabase.from('course_resources').insert({course_id:curriculumCourseId,branch_id:profile.branch_id,teacher_id:user.id,title:resourceDraft.title.trim(),resource_type:resourceDraft.resource_type,resource_url:resourceDraft.resource_url.trim()});
+    if(error) setCourseNotice(error.message);
+    else {setResourceDraft({title:'',resource_type:'link',resource_url:''});setCourseNotice('Learning material added.');await loadCurriculum();}
+  }
+
+  async function loadStudentLearning() {
+    if(!supabase || !user?.id || !profile?.branch_id) return;
+    const {data,error}=await supabase.from('enrolments').select('course_id,courses(id,course_code,name,description)').eq('student_id',user.id).eq('branch_id',profile.branch_id).eq('status','active');
+    if(error) {setNotice(error.message);return;}
+    const rows=data||[];setStudentCourses(rows);
+    const content=await Promise.all(rows.map(async row=>{
+      const courseId=row.course_id;
+      const [m,a,r]=await Promise.all([
+        supabase.from('course_modules').select('id,title,description,sort_order').eq('course_id',courseId).eq('branch_id',profile.branch_id).order('sort_order'),
+        supabase.from('course_assessments').select('id,title,assessment_type,instructions,due_at,total_marks').eq('course_id',courseId).eq('branch_id',profile.branch_id).order('created_at',{ascending:false}),
+        supabase.from('course_resources').select('id,title,resource_type,resource_url').eq('course_id',courseId).eq('branch_id',profile.branch_id).order('created_at',{ascending:false})
+      ]);
+      const modules= m.data||[];
+      const lessons=await supabase.from('course_lessons').select('id,module_id,title,content,video_url,resource_url').in('module_id',modules.map(x=>x.id).length?modules.map(x=>x.id):['00000000-0000-0000-0000-000000000000']);
+      return {course:row.courses,modules:modules.map(x=>({...x,lessons:(lessons.data||[]).filter(y=>y.module_id===x.id)})),assessments:a.data||[],resources:r.data||[]};
+    }));
+    setStudentLearning(content);
+  }
+
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const step = user ? 'portal' : role ? 'signin' : campus ? 'role' : 'campus';
 
@@ -227,7 +338,7 @@ function App() {
             <span><CheckCircle2 size={16}/> Campus-based access</span>
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true">
+        <div className="hero-art" aria-label="Cardek Training College campus photographs"><div className="hero-photo-stack">{collegePhotos.map((photo,index)=><img key={photo.src} src={photo.src} alt={photo.label} className={index===heroSlide?'hero-photo active':'hero-photo'} loading={index===0?'eager':'lazy'}/>)}</div><div className="hero-photo-caption">{collegePhotos[heroSlide].label}</div><div className="hero-photo-dots">{collegePhotos.map((p,i)=><button key={p.src} aria-label={'Show photo '+(i+1)} className={i===heroSlide?'active':''} onClick={()=>setHeroSlide(i)}/>)}</div>
           <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
           <div className="book-stack"><BookOpen size={88} strokeWidth={1.15}/></div>
           <div className="float-card float-top"><GraduationCap size={20}/><span>Shape your future</span></div>
@@ -302,9 +413,25 @@ function App() {
               {newCourseOpen && <div className="new-course-form"><h4>Create a college course</h4><div className="form-two"><label>Course name<input value={newCourse.name} onChange={e => setNewCourse({...newCourse,name:e.target.value})} placeholder="e.g. Community Health" /></label><label>Course code (optional)<input value={newCourse.course_code} onChange={e => setNewCourse({...newCourse,course_code:e.target.value})} placeholder="e.g. CAR-CH" /></label><label>Duration<input value={newCourse.duration} onChange={e => setNewCourse({...newCourse,duration:e.target.value})} placeholder="e.g. 6 months" /></label><label>Fee (KSh)<input type="number" min="0" value={newCourse.fee_kes} onChange={e => setNewCourse({...newCourse,fee_kes:e.target.value})} /></label></div><label className="full-field">Description<textarea value={newCourse.description} onChange={e => setNewCourse({...newCourse,description:e.target.value})} placeholder="Describe what this course covers" rows="3" /></label><button className="primary-button compact" disabled={courseBusy} onClick={createCourse}>{courseBusy ? 'Saving…' : 'Create course and assign to me'}</button></div>}
               {courseNotice && <div className="course-notice">{courseNotice}</div>}
               {courseBusy && teacherCourses.length === 0 ? <p className="portal-hint">Loading your teaching courses…</p> : teacherCourses.length === 0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No courses selected yet</strong><p>Select a course from the college catalogue above, or add a new course.</p></div> : <div className="assigned-course-list">{teacherCourses.map(assignment => {const stats=courseCounts[assignment.course_id] || {byBranch:{},total:0};return <article className="assigned-course-card" key={assignment.id}><div className="assigned-course-top"><div><span className="course-code">{assignment.courses?.course_code}</span><h4>{assignment.courses?.name}</h4><p>{assignment.courses?.description || 'College course'}</p></div><div className="course-total"><strong>{stats.total ?? '—'}</strong><small>active students</small></div></div><div className="campus-enrolment-grid">{campusList.map(branch => <div className="campus-enrolment" key={branch.id}><span>{branch.name.replace(/ Branch$/i,'')}</span><strong>{stats.error ? '—' : (stats.byBranch?.[branch.id] ?? 0)}</strong></div>)}</div>{stats.error && <p className="course-error">{stats.error}</p>}</article>})}</div>}
+
+              {teacherCourses.length>0 && <div className="curriculum-panel">
+                <div className="course-manager-heading"><div><h3>Course content & assessments</h3><p>Build the learning programme for students enrolled at your campus.</p></div></div>
+                <label className="curriculum-course-picker">Manage course<select value={curriculumCourseId} onChange={e=>setCurriculumCourseId(e.target.value)}>{teacherCourses.map(a=><option key={a.course_id} value={a.course_id}>{a.courses?.course_code} — {a.courses?.name}</option>)}</select></label>
+                <div className="curriculum-form"><h4>1. Add a module / topic</h4><input value={moduleTitle} onChange={e=>setModuleTitle(e.target.value)} placeholder="Module title e.g. Introduction to the subject"/><textarea value={moduleDescription} onChange={e=>setModuleDescription(e.target.value)} placeholder="Module overview and learning objectives" rows="2"/><button className="primary-button compact" onClick={addModule}>Add module</button></div>
+                {curriculumBusy?<p className="portal-hint">Loading course content…</p>:curriculumModules.map(mod=><article className="curriculum-module" key={mod.id}><div><span className="course-code">MODULE {mod.sort_order}</span><h4>{mod.title}</h4><p>{mod.description}</p></div>{mod.lessons.map(lesson=><div className="curriculum-lesson" key={lesson.id}><b>{lesson.title}</b><p>{lesson.content}</p>{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Notes ↗</a>}</div>)}<div className="curriculum-form compact-form"><strong>Add lesson to this module</strong><input placeholder="Lesson title" value={lessonDrafts[mod.id]?.title||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],title:e.target.value}}))}/><textarea placeholder="Lesson notes / teaching content" rows="3" value={lessonDrafts[mod.id]?.content||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],content:e.target.value}}))}/><div className="form-two"><input placeholder="Video URL (optional)" value={lessonDrafts[mod.id]?.video_url||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],video_url:e.target.value}}))}/><input placeholder="Notes / file URL (optional)" value={lessonDrafts[mod.id]?.resource_url||''} onChange={e=>setLessonDrafts(v=>({...v,[mod.id]:{...v[mod.id],resource_url:e.target.value}}))}/></div><button className="outline-button" onClick={()=>addLesson(mod.id)}>Save lesson</button></div></article>)}
+                <div className="curriculum-two-col">
+                  <div className="curriculum-form"><h4>2. Publish assignment, CAT or exam</h4><input placeholder="Assessment title" value={assessmentDraft.title} onChange={e=>setAssessmentDraft(v=>({...v,title:e.target.value}))}/><select value={assessmentDraft.assessment_type} onChange={e=>setAssessmentDraft(v=>({...v,assessment_type:e.target.value}))}><option value="assignment">Assignment</option><option value="cat">CAT</option><option value="exam">Exam</option></select><textarea placeholder="Instructions for students" rows="3" value={assessmentDraft.instructions} onChange={e=>setAssessmentDraft(v=>({...v,instructions:e.target.value}))}/><div className="form-two"><label>Due date<input type="datetime-local" value={assessmentDraft.due_at} onChange={e=>setAssessmentDraft(v=>({...v,due_at:e.target.value}))}/></label><label>Total marks<input type="number" min="1" value={assessmentDraft.total_marks} onChange={e=>setAssessmentDraft(v=>({...v,total_marks:e.target.value}))}/></label></div><button className="primary-button compact" onClick={addAssessment}>Publish assessment</button>{curriculumAssessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks</small></div>)}</div>
+                  <div className="curriculum-form"><h4>3. Add learning material</h4><input placeholder="Material title" value={resourceDraft.title} onChange={e=>setResourceDraft(v=>({...v,title:e.target.value}))}/><select value={resourceDraft.resource_type} onChange={e=>setResourceDraft(v=>({...v,resource_type:e.target.value}))}><option value="link">Web link</option><option value="document">Document / notes</option><option value="video">Video</option></select><input type="url" placeholder="Paste material URL" value={resourceDraft.resource_url} onChange={e=>setResourceDraft(v=>({...v,resource_url:e.target.value}))}/><button className="primary-button compact" onClick={addResource}>Add material</button>{curriculumResources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</div>
+                </div>
+                <p className="portal-hint">Content is limited to this campus and is visible to students with an active enrolment in this course.</p>
+              </div>}
+
               <button className="refresh-courses" onClick={loadTeacherDashboard} disabled={courseBusy}>↻ Refresh course and enrolment figures</button>
             </section> :
-            <div className="portal-features">{[['My learning','Your subjects and learning materials'],['Assignments','Tasks and class activities'],['College updates','Important notices and announcements']].map(([title, desc]) => <div className="feature-row" key={title}><span><BookOpen size={18}/></span><div><strong>{title}</strong><small>{desc}</small></div><span className="coming-soon">Coming next</span></div>)}</div>}
+            <div className="student-learning">
+              {studentLearning.length===0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No active course enrolments found</strong><p>Your enrolled courses and their learning materials will appear here once the college records your enrolment.</p></div> : studentLearning.map(item=><article className="student-course-card" key={item.course?.id}><h3>{item.course?.name}</h3><p>{item.course?.description}</p><div className="student-content-grid"><section><h4>Modules & lessons</h4>{item.modules.map(mod=><div className="student-module" key={mod.id}><strong>{mod.title}</strong>{mod.description&&<p>{mod.description}</p>}{mod.lessons.map(lesson=><div className="student-lesson" key={lesson.id}><b>{lesson.title}</b>{lesson.content&&<p>{lesson.content}</p>}{lesson.video_url&&<a href={lesson.video_url} target="_blank" rel="noreferrer">Watch lesson video ↗</a>}{lesson.resource_url&&<a href={lesson.resource_url} target="_blank" rel="noreferrer">Open lesson notes ↗</a>}</div>)}</div>)}</section><section><h4>Assignments, CATs & exams</h4>{item.assessments.map(a=><div className="student-assessment" key={a.id}><b>{a.title}</b><small>{a.assessment_type.toUpperCase()} · {a.total_marks} marks {a.due_at?'· Due '+new Date(a.due_at).toLocaleString():''}</small><p>{a.instructions}</p></div>)}<h4>Learning materials</h4>{item.resources.map(r=><a className="student-resource" key={r.id} href={r.resource_url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}</section></div></article>)}
+              <button className="refresh-courses" onClick={loadStudentLearning}>↻ Refresh my learning</button>
+            </div>}
             {profile.role !== 'teacher' && <p className="portal-hint">Your student learning space is connected to your campus.</p>}
           </div>}
           <button className="signout-button" onClick={signOut}><LogOut size={15}/> Sign out</button>
