@@ -252,7 +252,7 @@ function App() {
           {['Kamangu', 'Kabati', 'Rongai'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
             <span className="choice-icon"><Building2 size={25}/></span>
             <span className="choice-title">{name} Campus</span>
-            <span className="choice-sub">{index === 0 ? 'Kamangu Branch' : 'Rongai Branch'}</span>
+            <span className="choice-sub">{name + ' Branch'}</span>
             <span className="choice-arrow"><ArrowRight size={18}/></span>
           </button>)}
         </div>}
