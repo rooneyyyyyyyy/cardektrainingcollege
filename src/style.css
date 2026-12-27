@@ -253,3 +253,16 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
 .student-my-learning .student-course-card{margin:0 0 14px}
 @media(max-width:850px){.student-portal-layout{grid-template-columns:190px minmax(0,1fr);gap:13px}.student-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-overview-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.student-portal-layout{grid-template-columns:1fr;gap:12px}.student-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:10px}.student-sidebar-label,.student-sidebar-campus{grid-column:1/-1}.student-sidebar>button{padding:10px 8px;font-size:10px}.student-page-heading{padding:16px;align-items:flex-start}.student-page-heading p{font-size:10px}.student-refresh{padding:8px;font-size:10px}.student-stat-grid{gap:8px}.student-stat-grid article{padding:12px}.student-stat-grid article strong{font-size:23px}.student-assessment-card{grid-template-columns:1fr}.student-assessment-card>div:nth-child(2){text-align:left}}
+
+.assignment-publisher,.teacher-submission-panel{margin:20px 0;padding:20px;border:1px solid #e8e2f1;border-radius:16px;background:#fff}
+.assignment-publisher h4,.teacher-submission-panel h3{margin:0 0 12px;color:#38216e}
+.assignment-publisher input,.assignment-publisher select,.assignment-publisher textarea,.teacher-submission-card input,.teacher-submission-card textarea,.submission-form input{width:100%;margin:8px 0;padding:11px 12px;border:1px solid #ddd5eb;border-radius:9px;font:inherit;background:#fff;color:#211b35}
+.assignment-publisher label,.teacher-submission-card label,.submission-form label{display:block;margin-top:10px;font-size:13px;font-weight:650;color:#4b4260}
+.teacher-submission-card,.student-assignment-card{display:grid;gap:12px;padding:16px;margin:12px 0;border:1px solid #e8e2f1;border-radius:13px;background:#fff}
+.teacher-submission-card small,.student-assignment-card small{display:block;color:#777187;margin-top:4px}
+.teacher-submission-card a,.submission-result a{color:#56339a;font-weight:700}
+.student-assignment-card h4{margin:6px 0;color:#38216e}
+.submission-result{display:grid;gap:8px;padding:12px;background:#f5f1fb;border-radius:10px}
+.submission-form{padding:12px;background:#faf9fc;border-radius:10px}
+.student-assessment-archive{margin-top:24px;padding-top:18px;border-top:1px solid #e8e2f1}
+.student-assessment-archive h4{color:#38216e}
