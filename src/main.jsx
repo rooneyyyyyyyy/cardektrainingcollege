@@ -310,6 +310,23 @@ function App() {
       counts[assignment.course_id] = { byBranch, total: (data || []).length };
     }));
     setCourseCounts(counts);
+    const { data: assignmentRows, error: assignmentError } = await supabase
+      .from('assignments')
+      .select('id,course_id,branch_id,title,instructions,due_at,status,created_at,courses(name,course_code)')
+      .eq('branch_id', profile.branch_id).order('created_at', { ascending: false });
+    if (assignmentError) setCourseNotice(assignmentError.message);
+    else {
+      setTeacherAssignments(assignmentRows || []);
+      const ids = (assignmentRows || []).map(a => a.id);
+      if (ids.length) {
+        const { data: submissions, error: submissionError } = await supabase
+          .from('assignment_submissions')
+          .select('id,assignment_id,student_id,submission_path,submitted_at,marks,feedback,profiles(full_name,school_email,contact_email)')
+          .in('assignment_id', ids).order('submitted_at', { ascending: false });
+        if (submissionError) setCourseNotice(submissionError.message);
+        else setTeacherSubmissions(submissions || []);
+      } else setTeacherSubmissions([]);
+    }
     setCourseBusy(false);
   }
 
