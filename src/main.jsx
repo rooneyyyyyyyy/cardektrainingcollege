@@ -378,19 +378,42 @@ function App() {
     const selectedRole = role || sessionStorage.getItem('cardek-role');
     const { data: branch, error: branchError } = await supabase.from('branches').select('id,name').eq('code', String(selectedCampus).toUpperCase()).single();
     if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamangu, Rongai or Kabati.'); setBusy(false); return; }
-    const payload = {
-      full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || '',
-      school_email: (user.email || '').toLowerCase(),
-      contact_email: (user.email || '').toLowerCase(),
-      phone: phone.trim() || null,
-      role: selectedRole,
-      branch_id: branch.id,
-      account_status: 'pending',
-      updated_at: new Date().toISOString()
-    };
-    const { data, error } = await supabase.from('profiles').update(payload).eq('id', user.id).select('*, branches(name)').single();
-    if (error) setNotice(error.message);
-    else { setProfile(data); setCampus(selectedCampus); setRole(selectedRole); setNotice(selectedRole === 'teacher' ? 'Teacher registration submitted. Your account is awaiting college approval.' : 'Your student profile is ready.'); }
+    // Role, campus and approval status are protected by database policy.
+    // Use the audited RPC rather than attempting a direct profile update.
+    const { error: setupError } = await supabase.rpc('complete_cardek_profile', {
+      p_role: selectedRole,
+      p_branch_id: branch.id
+    });
+    if (setupError) {
+      setNotice(setupError.message);
+      setBusy(false);
+      return;
+    }
+
+    // Contact details are not identity/authorization fields and can be saved separately.
+    const { error: phoneError } = await supabase.from('profiles')
+      .update({ phone: phone.trim() || null, updated_at: new Date().toISOString() })
+      .eq('id', user.id);
+    if (phoneError) {
+      setNotice('Your portal access was created, but your phone number could not be saved: ' + phoneError.message);
+      setBusy(false);
+      return;
+    }
+
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('*, branches(name)')
+      .eq('id', user.id)
+      .single();
+    if (profileError) setNotice(profileError.message);
+    else {
+      setProfile(profileData);
+      setCampus(selectedCampus);
+      setRole(profileData.role);
+      setNotice(profileData.role === 'teacher'
+        ? 'Teacher registration submitted. Your account is awaiting college approval.'
+        : 'Your student profile is ready.');
+    }
     setBusy(false);
   }
 
