@@ -186,6 +186,26 @@ function App() {
     if (error) { setEnrolmentNotice(error.message); return; }
     const rows = data || [];
     setStudentCourses(rows);
+    const enrolledIds = rows.filter(row => row.status === 'active').map(row => row.course_id);
+    if (enrolledIds.length) {
+      const { data: assignmentRows, error: assignmentError } = await supabase.from('assignments')
+        .select('id,course_id,title,instructions,due_at,status,courses(name,course_code)')
+        .in('course_id', enrolledIds).eq('branch_id', profile.branch_id)
+        .eq('status', 'published').order('due_at', { ascending: true });
+      if (assignmentError) setEnrolmentNotice(assignmentError.message);
+      else {
+        const ids = (assignmentRows || []).map(a => a.id);
+        let submissions = [];
+        if (ids.length) {
+          const result = await supabase.from('assignment_submissions')
+            .select('id,assignment_id,submission_path,submitted_at,marks,feedback')
+            .eq('student_id', user.id).in('assignment_id', ids);
+          if (result.error) setEnrolmentNotice(result.error.message);
+          else submissions = result.data || [];
+        }
+        setStudentAssignments((assignmentRows || []).map(a => ({...a, submission: submissions.find(s => s.assignment_id === a.id) || null})));
+      }
+    } else setStudentAssignments([]);
     const activeRows = rows.filter(row => row.status === 'active');
     const content = await Promise.all(activeRows.map(async row => {
       const courseId = row.course_id;
