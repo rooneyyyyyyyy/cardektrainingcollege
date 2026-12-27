@@ -50,6 +50,13 @@ function App() {
   const [enrolmentNotice, setEnrolmentNotice] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
   const [studentView, setStudentView] = useState('overview');
+  const [teacherAssignments, setTeacherAssignments] = useState([]);
+  const [teacherSubmissions, setTeacherSubmissions] = useState([]);
+  const [assignmentDraft, setAssignmentDraft] = useState({course_id:'',title:'',instructions:'',due_at:''});
+  const [studentAssignments, setStudentAssignments] = useState([]);
+  const [studentSubmissionUrls, setStudentSubmissionUrls] = useState({});
+  const [submissionBusy, setSubmissionBusy] = useState('');
+  const [gradingDrafts, setGradingDrafts] = useState({});
 
 
   const publicProgrammes = [
@@ -304,6 +311,40 @@ function App() {
     }));
     setCourseCounts(counts);
     setCourseBusy(false);
+  }
+
+
+  async function publishAssignment() {
+    if (!assignmentDraft.course_id || !assignmentDraft.title.trim() || !profile?.branch_id || !user?.id) {
+      setCourseNotice('Choose a course and enter an assignment title.');
+      return;
+    }
+    setCourseBusy(true);
+    const { error } = await supabase.from('assignments').insert({
+      course_id: assignmentDraft.course_id, branch_id: profile.branch_id,
+      title: assignmentDraft.title.trim(), instructions: assignmentDraft.instructions.trim() || null,
+      due_at: assignmentDraft.due_at ? new Date(assignmentDraft.due_at).toISOString() : null,
+      created_by: user.id, status: 'published', published_at: new Date().toISOString()
+    });
+    if (error) setCourseNotice(error.message);
+    else {
+      setAssignmentDraft({course_id:assignmentDraft.course_id,title:'',instructions:'',due_at:''});
+      setCourseNotice('Assignment published for students enrolled in this course.');
+      await loadTeacherDashboard();
+    }
+    setCourseBusy(false);
+  }
+
+  async function gradeSubmission(submissionId) {
+    const draft = gradingDrafts[submissionId] || {};
+    const marks = draft.marks === '' || draft.marks === undefined ? null : Number(draft.marks);
+    if (marks !== null && (!Number.isFinite(marks) || marks < 0)) {
+      setCourseNotice('Enter a valid mark (zero or higher).'); return;
+    }
+    const { error } = await supabase.from('assignment_submissions')
+      .update({ marks, feedback: (draft.feedback || '').trim() || null }).eq('id', submissionId);
+    if (error) setCourseNotice(error.message);
+    else { setCourseNotice('Grade and feedback saved. The student can now see the result.'); await loadTeacherDashboard(); }
   }
 
   async function assignCourse(courseId) {
