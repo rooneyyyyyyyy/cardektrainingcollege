@@ -456,8 +456,7 @@ function App() {
     const selectedRole = role || sessionStorage.getItem('cardek-role');
     const { data: branch, error: branchError } = await supabase.from('branches').select('id,name').eq('code', String(selectedCampus).toUpperCase()).single();
     if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamangu, Rongai or Kabati.'); setBusy(false); return; }
-    // Role, campus and approval status are protected by database policy.
-    // Use the audited RPC rather than attempting a direct profile update.
+    // Save the selected role and campus through the secure profile setup RPC.
     const { error: setupError } = await supabase.rpc('complete_cardek_profile', {
       p_role: selectedRole,
       p_branch_id: branch.id
@@ -489,7 +488,7 @@ function App() {
       setCampus(selectedCampus);
       setRole(profileData.role);
       setNotice(profileData.role === 'teacher'
-        ? 'Teacher registration submitted. Your account is awaiting college approval.'
+        ? 'Your teacher portal is ready. You can now manage courses and publish learning content.'
         : 'Your student profile is ready.');
     }
     setBusy(false);
@@ -609,7 +608,7 @@ function App() {
             <button className="primary-button" onClick={saveSelectedProfile} disabled={busy}>{busy ? 'Saving…' : 'Enter my portal'}<ArrowRight size={17}/></button>
           </div> : <div className="portal-welcome">
             <div className="portal-banner"><span className="portal-icon">{profile.role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{profile.branches?.name || campus + ' Campus'}</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
-            {profile.role === 'teacher' && profile.account_status !== 'active' ? <div className="teacher-pending"><ShieldCheck size={23}/><div><strong>Registration awaiting approval</strong><p>Your teacher account must be activated by college administration before you can manage courses and view student enrolments.</p></div></div> :
+            {profile.role === 'teacher' && profile.account_status !== 'active' ? <div className="teacher-pending"><ShieldCheck size={23}/><div><strong>Teacher portal unavailable</strong><p>Your account is not active yet. Sign out and sign in again, or contact college support if this continues.</p></div></div> :
             profile.role === 'teacher' ? <section className="teacher-course-manager">
               <div className="course-manager-heading"><div><h3>My teaching courses</h3><p>Choose from the college catalogue or add a new course.</p></div><button className="outline-button" onClick={() => setNewCourseOpen(v => !v)}>{newCourseOpen ? 'Close' : '+ Add course'}</button></div>
               <div className="course-select-row"><select value={selectedCourseId} onChange={e => setSelectedCourseId(e.target.value)}><option value="">Select a college course…</option>{collegeCourses.filter(course => !teacherCourses.some(a => a.course_id === course.id)).map(course => <option key={course.id} value={course.id}>{course.course_code} — {course.name}</option>)}</select><button className="primary-button compact" disabled={!selectedCourseId || courseBusy} onClick={() => assignCourse(selectedCourseId)}>Add to my courses</button></div>
