@@ -438,7 +438,7 @@ function App() {
     sessionStorage.setItem('cardek-role', role);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: 'https://cardektrainingcollege.com' }
+      options: { redirectTo: `${window.location.origin}/${role}` }
     });
     if (error) setNotice(error.message);
     setBusy(false);
