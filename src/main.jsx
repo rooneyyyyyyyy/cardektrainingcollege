@@ -549,6 +549,9 @@ function App() {
           <button className="portal-entry-card teacher-entry" onClick={() => { window.history.pushState({}, '', '/teacher'); setRole('teacher'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','teacher'); sessionStorage.removeItem('cardek-campus'); }}>
             <span className="portal-entry-icon"><BookMarked size={29}/></span><span className="portal-entry-title">Teacher Portal</span><span className="portal-entry-copy">Register, manage courses, publish lessons and assessments, and view student enrolments.</span><span className="portal-entry-action">Enter Teacher Portal <ArrowRight size={17}/></span>
           </button>
+          <button className="portal-entry-card office-entry" onClick={() => { window.history.pushState({}, '', '/office'); setRole('admin'); setCampus(''); setNotice(''); sessionStorage.setItem('cardek-role','admin'); sessionStorage.removeItem('cardek-campus'); }}>
+            <span className="portal-entry-icon"><ShieldCheck size={29}/></span><span className="portal-entry-title">College Office</span><span className="portal-entry-copy">Restricted administrator access for admissions, account approvals, official courses and teacher allocation.</span><span className="portal-entry-action">Enter College Office <ArrowRight size={17}/></span>
+          </button>
         </div>
       </section>}
       <section className="access-card">
