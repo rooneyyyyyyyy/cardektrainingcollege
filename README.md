@@ -1,9 +1,12 @@
 # Cardek Training College
 
-A responsive student and teacher portal for Cardek Training College, with separate campus entry for **Kamangu** and **Rongai**.
+A responsive student, teacher and college-office portal for Cardek Training College, serving **Kamango (main)**, **Rongai** and **Kabati**.
 
 ## Current foundation
-- Campus selection: Kamangu or Rongai
+- Campus support: Kamango (main), Rongai and Kabati
+- Office-controlled student and teacher account approval
+- Student admission records and private passport-photo upload
+- Office-managed course catalogue and teacher allocations
 - Separate Student and Teacher entry paths
 - Google OAuth sign-in through Supabase
 - Role and campus are saved in the user's profile
@@ -25,7 +28,7 @@ In Supabase Authentication:
 - Add your local and deployed site URLs to the allowed redirect URLs.
 - Set the site URL to your deployed college domain.
 
-The Google sign-in button cannot complete authentication until these provider settings and environment variables are configured.
+Google sign-in authenticates identity only. New accounts remain pending until the college office assigns the official role, campus and admission/staff number and activates the account. Students cannot approve themselves or create official courses.
 
 ## Deploy
 Import `rooneyyyyyyyy/cardektrainingcollege` into Vercel. Use the Vite framework preset and add:
@@ -37,3 +40,7 @@ Output directory: `dist`
 
 ## Next build stages
 Curriculum, class allocation, teacher subject assignments, attendance, learning materials, assignments, and student progress need the college's actual course and class structure before they can be accurately configured.
+
+## Office-controlled access
+
+The college office controls admission numbers, staff numbers, campus assignment, account activation/suspension, the official course catalogue and teacher-to-course allocation. Students complete their contact details and upload a JPG/PNG passport photo through the private `student-passports` storage bucket. The actual school email mailbox must be provisioned with the college's chosen email provider; a portal email field alone does not create a mailbox.
