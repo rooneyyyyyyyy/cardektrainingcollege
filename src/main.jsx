@@ -457,7 +457,7 @@ function App() {
     const selectedCampus = campus || sessionStorage.getItem('cardek-campus');
     const selectedRole = role || sessionStorage.getItem('cardek-role');
     const { data: branch, error: branchError } = await supabase.from('branches').select('id,name').eq('code', String(selectedCampus).toUpperCase()).single();
-    if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamangu, Rongai or Kabati.'); setBusy(false); return; }
+    if (branchError || !branch) { setNotice('We could not find that campus. Please go back and select Kamango, Rongai or Kabati.'); setBusy(false); return; }
     // Save the selected role and campus through the secure profile setup RPC.
     const { error: setupError } = await supabase.rpc('complete_cardek_profile', {
       p_role: selectedRole,
@@ -523,7 +523,7 @@ function App() {
         <div className="hero-copy">
           <div className="eyebrow"><Sparkles size={15}/> LEARN • TEACH • GROW</div>
           <h1>Your college.<br/><em>Your next chapter.</em></h1>
-          <p>One connected digital space for Cardek Training College students and teachers at Kamangu, Rongai and Kabati.</p>
+          <p>One connected digital space for Cardek Training College students and teachers at Kamango, Rongai and Kabati.</p>
           <div className="hero-points">
             <span><CheckCircle2 size={16}/> Student learning space</span>
             <span><CheckCircle2 size={16}/> Teacher workspace</span>
@@ -564,7 +564,7 @@ function App() {
         {!user && step !== 'campus' && <button className="back-button" onClick={back}><ArrowLeft size={15}/> Back</button>}
 
         {!user && step === 'campus' && <div className="choice-grid">
-          {['Kamangu', 'Rongai', 'Kabati'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
+          {['Kamango', 'Rongai', 'Kabati'].map((name, index) => <button className="choice-card" key={name} onClick={() => { setCampus(name); setNotice(''); }}>
             <span className="choice-icon"><Building2 size={25}/></span>
             <span className="choice-title">{name} Campus</span>
             <span className="choice-sub">{name + ' Branch'}</span>
