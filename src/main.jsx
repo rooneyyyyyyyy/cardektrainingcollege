@@ -7,6 +7,8 @@ import {
   LayoutDashboard, ClipboardList, CalendarDays, LibraryBig, Search, Bell, Menu, ChevronRight
 } from 'lucide-react';
 import './style.css';
+import AdminDashboard from './AdminDashboard.jsx';
+import StudentProfileCard from './StudentProfileCard.jsx';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -282,7 +284,7 @@ function App() {
     setUser(authUser);
     const { data } = await supabase.from('profiles').select('*, branches(name)').eq('id', authUser.id).maybeSingle();
     const pendingSetup = !data?.branch_id;
-    setProfile(pendingSetup ? null : data);
+    setProfile(data || null);
     const savedCampus = sessionStorage.getItem('cardek-campus');
     const savedRole = sessionStorage.getItem('cardek-role');
     if (pendingSetup && savedCampus) setCampus(savedCampus);
@@ -601,18 +603,15 @@ function App() {
             <div><strong>{user.user_metadata?.full_name || user.user_metadata?.name || 'College member'}</strong><small>{user.email}</small></div>
           </div>
           {!profile ? <div className="profile-confirm">
-            <p>Confirm your portal details to finish setting up your account.</p>
-            {role === 'teacher' && <div className="registration-fields"><label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="07XX XXX XXX" inputMode="tel" /></label></div>}
-            
-            <div className="selection-summary"><span><MapPin size={15}/>{campus || 'Campus selected'}</span><span><GraduationCap size={15}/>{role || 'Role selected'}</span></div>
-            <button className="primary-button" onClick={saveSelectedProfile} disabled={busy}>{busy ? 'Saving…' : 'Enter my portal'}<ArrowRight size={17}/></button>
+            <ShieldCheck size={25}/>
+            <strong>College account not yet available</strong>
+            <p>This Google account has not been registered by Cardek Training College. Portal access is granted only after the college office registers and approves the account. Contact admissions to have your account checked.</p>
           </div> : <div className="portal-welcome">
             <div className="portal-banner"><span className="portal-icon">{profile.role === 'teacher' ? <BookMarked/> : <BookOpen/>}</span><div><small>{profile.branches?.name || campus + ' Campus'}</small><h3>{profile.role === 'teacher' ? 'Teacher Workspace' : 'Student Learning Space'}</h3></div></div>
-            {profile.role === 'teacher' && profile.account_status !== 'active' ? <div className="teacher-pending"><ShieldCheck size={23}/><div><strong>Teacher portal unavailable</strong><p>Your account is not active yet. Sign out and sign in again, or contact college support if this continues.</p></div></div> :
+            {profile.role === 'admin' ? <AdminDashboard supabase={supabase} user={user} profile={profile}/> :
+            profile.account_status !== 'active' ? <div className="teacher-pending"><ShieldCheck size={23}/><div><strong>Account awaiting college-office approval</strong><p>Your Google sign-in succeeded, but your student or teacher account is not active. The office must assign your campus and official details before you can enter the learning portal.</p></div></div> :
             profile.role === 'teacher' ? <section className="teacher-course-manager">
-              <div className="course-manager-heading"><div><h3>My teaching courses</h3><p>Choose from the college catalogue or add a new course.</p></div><button className="outline-button" onClick={() => setNewCourseOpen(v => !v)}>{newCourseOpen ? 'Close' : '+ Add course'}</button></div>
-              <div className="course-select-row"><select value={selectedCourseId} onChange={e => setSelectedCourseId(e.target.value)}><option value="">Select a college course…</option>{collegeCourses.filter(course => !teacherCourses.some(a => a.course_id === course.id)).map(course => <option key={course.id} value={course.id}>{course.course_code} — {course.name}</option>)}</select><button className="primary-button compact" disabled={!selectedCourseId || courseBusy} onClick={() => assignCourse(selectedCourseId)}>Add to my courses</button></div>
-              {newCourseOpen && <div className="new-course-form"><h4>Create a college course</h4><div className="form-two"><label>Course name<input value={newCourse.name} onChange={e => setNewCourse({...newCourse,name:e.target.value})} placeholder="e.g. Community Health" /></label><label>Course code (optional)<input value={newCourse.course_code} onChange={e => setNewCourse({...newCourse,course_code:e.target.value})} placeholder="e.g. CAR-CH" /></label><label>Duration<input value={newCourse.duration} onChange={e => setNewCourse({...newCourse,duration:e.target.value})} placeholder="e.g. 6 months" /></label><label>Fee (KSh)<input type="number" min="0" value={newCourse.fee_kes} onChange={e => setNewCourse({...newCourse,fee_kes:e.target.value})} /></label></div><label className="full-field">Description<textarea value={newCourse.description} onChange={e => setNewCourse({...newCourse,description:e.target.value})} placeholder="Describe what this course covers" rows="3" /></label><button className="primary-button compact" disabled={courseBusy} onClick={createCourse}>{courseBusy ? 'Saving…' : 'Create course and assign to me'}</button></div>}
+              <div className="course-manager-heading"><div><h3>My assigned teaching courses</h3><p>The college office controls the official catalogue and assigns courses to teachers.</p></div></div>
               {courseNotice && <div className="course-notice">{courseNotice}</div>}
               {courseBusy && teacherCourses.length === 0 ? <p className="portal-hint">Loading your teaching courses…</p> : teacherCourses.length === 0 ? <div className="empty-courses"><BookOpen size={24}/><strong>No courses selected yet</strong><p>Select a course from the college catalogue above, or add a new course.</p></div> : <div className="assigned-course-list">{teacherCourses.map(assignment => {const stats=courseCounts[assignment.course_id] || {byBranch:{},total:0};return <article className="assigned-course-card" key={assignment.id}><div className="assigned-course-top"><div><span className="course-code">{assignment.courses?.course_code}</span><h4>{assignment.courses?.name}</h4><p>{assignment.courses?.description || 'College course'}</p></div><div className="course-total"><strong>{stats.total ?? '—'}</strong><small>active students</small></div></div><div className="campus-enrolment-grid">{campusList.map(branch => <div className="campus-enrolment" key={branch.id}><span>{branch.name.replace(/ Branch$/i,'')}</span><strong>{stats.error ? '—' : (stats.byBranch?.[branch.id] ?? 0)}</strong></div>)}</div>{stats.error && <p className="course-error">{stats.error}</p>}</article>})}</div>}
 
@@ -685,8 +684,8 @@ function App() {
                 {studentCourses.some(item=>item.status==='pending_payment')&&<section className="pending-enrolments"><h3>Enrolments awaiting payment</h3>{studentCourses.filter(item=>item.status==='pending_payment').map(item=><p key={item.id}>{item.courses?.name} — payment confirmation is required before learning materials unlock.</p>)}</section>}
                 <div className="student-portal-footer"><ShieldCheck size={16}/> Your portal is connected to {profile.branches?.name||campus+' Campus'}. Course content is provided by your teachers.</div>
               </div>
-            </div>}
-            {profile.role !== 'teacher' && <p className="portal-hint">Your student learning space is connected to your campus.</p>}
+            </div></>}
+            {profile.role === 'student' && <p className="portal-hint">Your student learning space is connected to your campus.</p>}
           </div>}
           <button className="signout-button" onClick={signOut}><LogOut size={15}/> Sign out</button>
         </div>}
