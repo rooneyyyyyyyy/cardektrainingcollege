@@ -18,7 +18,7 @@ const supabase = supabaseUrl && supabaseAnonKey
 
 function App() {
   const [campus, setCampus] = useState('');
-  const [role, setRole] = useState(() => window.location.pathname === '/teacher' ? 'teacher' : window.location.pathname === '/student' ? 'student' : '');
+  const [role, setRole] = useState(() => window.location.pathname === '/office' ? 'admin' : window.location.pathname === '/teacher' ? 'teacher' : window.location.pathname === '/student' ? 'student' : '');
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -266,7 +266,7 @@ function App() {
   }
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const step = user ? 'portal' : !campus ? 'campus' : !role ? 'role' : 'signin';
+  const step = user ? 'portal' : role === 'admin' ? 'signin' : !campus ? 'campus' : !role ? 'role' : 'signin';
 
   useEffect(() => {
     if (!supabase) return;
@@ -431,7 +431,7 @@ function App() {
       setNotice('Google sign-in is not connected yet. Add the Supabase URL and anon key to the Vercel environment variables, then enable Google under Supabase Authentication.');
       return;
     }
-    if (!campus || !role) {
+    if ((!campus && role !== 'admin') || !role) {
       setNotice('Choose your campus and whether you are a student or teacher first.');
       return;
     }
@@ -440,7 +440,7 @@ function App() {
     sessionStorage.setItem('cardek-role', role);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/${role}` }
+      options: { redirectTo: `${window.location.origin}/${role === 'admin' ? 'office' : role}` }
     });
     if (error) setNotice(error.message);
     setBusy(false);
@@ -589,7 +589,7 @@ function App() {
 
         {!user && step === 'signin' && <div className="signin-area">
           <div className="selection-summary">
-            <span><MapPin size={15}/>{campus} Campus</span><span><GraduationCap size={15}/>{role === 'teacher' ? 'Teacher account' : 'Student account'}</span>
+            {role === 'admin' ? <span><ShieldCheck size={15}/>College Office Administrator</span> : <><span><MapPin size={15}/>{campus} Campus</span><span><GraduationCap size={15}/>{role === 'teacher' ? 'Teacher account' : 'Student account'}</span></>}
           </div>
           <button className="google-button" onClick={signInWithGoogle} disabled={busy}>
             <span className="google-g">G</span>{busy ? 'Connecting…' : 'Continue with Google'}<ArrowRight size={18}/>
