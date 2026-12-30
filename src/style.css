@@ -266,3 +266,45 @@ body{background:radial-gradient(circle at 85% 8%,#eee4f7 0,transparent 30%),#faf
 .submission-form{padding:12px;background:#faf9fc;border-radius:10px}
 .student-assessment-archive{margin-top:24px;padding-top:18px;border-top:1px solid #e8e2f1}
 .student-assessment-archive h4{color:#38216e}
+
+
+/* Office administration and student identity */
+.office-dashboard{display:grid;gap:18px;margin-top:18px}
+.office-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px;border:1px solid #e8deef;border-radius:16px;background:linear-gradient(120deg,#fff,#f6effa)}
+.office-heading h2{margin:5px 0;color:#321052;font:800 23px Manrope,sans-serif}
+.office-heading p,.office-panel>p{margin:5px 0 0;color:#796b83;font-size:12px;line-height:1.6}
+.office-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.office-stats article{display:grid;grid-template-columns:30px 1fr;gap:5px 10px;align-items:center;padding:16px;border:1px solid #e9e1ef;border-radius:13px;background:#fff}
+.office-stats svg{grid-row:span 2;color:#946a1d}
+.office-stats span{font-size:10px;color:#897696;font-weight:800}
+.office-stats strong{font-size:23px;color:#51217d}
+.office-panel{padding:19px;border:1px solid #e9e1ef;border-radius:15px;background:#fff}
+.office-panel h3{display:flex;align-items:center;gap:9px;margin:0;color:#321052;font:800 16px Manrope,sans-serif}
+.office-panel h3 svg{color:#946a1d}
+.office-account{margin-top:15px;padding:15px;border:1px solid #eee8f2;border-radius:12px;background:#fdfcff}
+.office-account-title{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.office-account-title>div{display:grid;gap:4px;min-width:0}
+.office-account-title strong{color:#321052;font-size:13px}
+.office-account-title small{color:#887b91;font-size:10px;overflow-wrap:anywhere}
+.office-status{padding:5px 9px;border-radius:20px;background:#f6edd9;color:#805b18;font-size:9px;font-weight:900;text-transform:uppercase}
+.office-status.active{background:#e8f6ed;color:#267344}.office-status.suspended{background:#fde9e9;color:#a62b2b}
+.office-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.office-fields label,.office-description{display:grid;gap:6px;color:#554666;font-size:10px;font-weight:800}
+.office-fields input,.office-fields select,.office-description textarea{width:100%;min-width:0;padding:10px;border:1px solid #ddd5eb;border-radius:8px;background:#fff;color:#281b36;font:12px 'DM Sans',sans-serif}
+.office-account-actions{display:flex;justify-content:flex-end;gap:9px}
+.office-course-list{display:grid;gap:7px;margin-top:15px}
+.office-course-list>div{display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #f0ebf3;color:#49345d;font-size:11px}
+.office-course-list small{color:#887b91}
+.student-profile-card{display:grid;gap:14px;margin:0 0 16px;padding:18px;border:1px solid #e9e1ef;border-radius:15px;background:#fff}
+.student-profile-title{display:flex;align-items:center;gap:10px}
+.student-profile-title>span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f2eaf8;color:#51217d}
+.student-profile-title>div{display:grid;gap:4px}.student-profile-title b{color:#321052;font-size:13px}.student-profile-title small{color:#887b91;font-size:10px}
+.student-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.student-profile-grid label,.student-photo-upload label{display:grid;gap:5px;color:#554666;font-size:10px;font-weight:800}
+.student-profile-grid input{width:100%;min-width:0;padding:10px;border:1px solid #ddd5eb;border-radius:8px;background:#fff;color:#281b36;font:12px 'DM Sans',sans-serif}
+.student-profile-grid input[readonly]{background:#f7f4f9;color:#7b7085}
+.student-photo-upload{display:flex;align-items:center;gap:14px;padding:12px;border:1px dashed #d8cce2;border-radius:11px;background:#fbf9fd}
+.student-photo-upload>img,.student-photo-upload>span{width:72px;height:88px;object-fit:cover;border-radius:8px;background:#f0e9f5;color:#805b18;display:grid;place-items:center}
+.student-photo-upload small{color:#887b91;font-weight:400;line-height:1.5}
+@media(max-width:720px){.office-fields,.student-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.office-stats{grid-template-columns:1fr}.office-heading{flex-direction:column}}
+@media(max-width:460px){.office-fields,.student-profile-grid{grid-template-columns:1fr}.office-course-list>div{flex-direction:column}}
